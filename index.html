@@ -1,0 +1,3490 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Paarth Grand — Ordering &amp; Reservation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Philosopher:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --bg-grad: linear-gradient(180deg, #f8fafd 0%, #eef3f9 100%);
+      --surface: rgba(255, 255, 255, 0.72);
+      --surface-soft: rgba(238, 243, 249, 0.64);
+      --surface-glass: rgba(255, 255, 255, 0.66);
+      --ink: #09111e;
+      --ink-soft: #1e3352;
+      --muted: #4b607d;
+      --line: rgba(29, 111, 232, 0.18);
+      --line-strong: rgba(29, 111, 232, 0.34);
+      --accent: #1d6fe8;
+      --accent-mid: #2b86ff;
+      --gold: #5c940d;
+      --gold-light: #84cc16;
+      --veg: #16a34a;
+      --danger: #dc2626;
+      --header-bg: linear-gradient(135deg, rgba(9, 17, 30, 0.86) 0%, rgba(16, 33, 61, 0.80) 56%, rgba(29, 111, 232, 0.72) 100%);
+      --scroll-t: 0;
+      --sunset-p: 0;
+      --sunset-amber: rgba(255, 169, 92, calc(0.05 + var(--scroll-t) * 0.13));
+      --brand-primary: #09111e;
+      --brand-primary-dark: #060b14;
+      --brand-accent: #84cc16;
+      --brand-bg: #f4f7fb;
+      --brand-surface: rgba(255, 255, 255, 0.72);
+      --brand-radius: 16px;
+      --brand-font: 'Philosopher', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --shadow-xs: 0 2px 8px rgba(9, 17, 30, 0.05);
+      --shadow-sm: 0 8px 24px rgba(9, 17, 30, 0.08);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #05080f;
+      --bg-grad: radial-gradient(circle at 15% 0%, rgba(29, 111, 232, 0.2), transparent 55%), #05080f;
+      --surface: rgba(11, 18, 32, 0.64);
+      --surface-soft: rgba(18, 29, 51, 0.58);
+      --surface-glass: rgba(11, 18, 32, 0.62);
+      --ink: #eef6ff;
+      --ink-soft: #c5daf2;
+      --muted: #93b0d4;
+      --line: rgba(56, 189, 248, 0.22);
+      --line-strong: rgba(56, 189, 248, 0.42);
+      --accent: #2563eb;
+      --accent-mid: #3b82f6;
+      --gold: #84cc16;
+      --gold-light: #a3e635;
+      --header-bg: linear-gradient(135deg, rgba(9, 17, 30, 0.86) 0%, rgba(16, 33, 61, 0.80) 56%, rgba(29, 111, 232, 0.68) 100%);
+    }
+
+    * { box-sizing: border-box; font-family: 'Philosopher', Georgia, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body, button, input, select, textarea, h1, h2, h3, h4, p, a, label, td, th { font-family: 'Philosopher', Georgia, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--ink);
+      font-size: 15.5px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      overflow-x: clip;
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.25s ease;
+    }
+
+    /* Subtle Gradient Scroll Progress Bar */
+    .scroll-progress-bar {
+      position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; pointer-events: none;
+      transform-origin: left center; transform: scaleX(var(--scroll-t, 0));
+      background: linear-gradient(90deg, #3b82f6 0%, #84cc16 40%, #f5b971 75%, #e5989b 100%);
+      box-shadow: 0 0 8px rgba(245, 185, 113, 0.35);
+      transition: transform 0.1s linear;
+    }
+
+    /* Ambient Orbs + Soft Golden-Hour Sunset Scroll */
+    .ambient-3d { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(76px); opacity: 0.24; animation: floatOrb 26s ease-in-out infinite alternate; }
+    .orb-1 { width: 340px; height: 340px; top: -80px; left: -60px; background: radial-gradient(circle, rgba(37, 99, 235, 0.28), transparent 70%); }
+    .orb-2 { width: 420px; height: 420px; top: 34%; right: -120px; background: radial-gradient(circle, rgba(132, 204, 22, 0.20), transparent 70%); animation-delay: -6s; }
+    .orb-3 { width: 320px; height: 320px; bottom: 8%; left: 16%; background: radial-gradient(circle, rgba(56, 189, 248, 0.20), transparent 70%); animation-delay: -12s; }
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(20px, -14px, 0) scale(1.04); }
+      100% { transform: translate3d(-14px, 14px, 0) scale(0.97); }
+    }
+    .sunset-horizon {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      opacity: calc(0.24 + var(--scroll-t) * 0.62);
+      background:
+        radial-gradient(ellipse 130% 68% at 50% calc(108% - var(--scroll-t) * 30%), rgba(255, 166, 77, calc(0.16 + var(--scroll-t) * 0.28)), transparent 66%),
+        radial-gradient(ellipse 100% 52% at 84% calc(90% - var(--scroll-t) * 38%), rgba(244, 114, 138, calc(0.12 + var(--scroll-t) * 0.22)), transparent 64%),
+        radial-gradient(ellipse 88% 44% at 16% calc(84% - var(--scroll-t) * 32%), rgba(251, 191, 96, calc(0.10 + var(--scroll-t) * 0.18)), transparent 62%);
+      transition: opacity 0.25s ease-out;
+    }
+    #sunsetOverlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0; will-change: opacity;
+      background:
+        radial-gradient(ellipse 140% 72% at 50% calc(108% - var(--sunset-p, 0) * 34%), rgba(255, 168, 86, 0.34), rgba(244, 114, 138, 0.22) 48%, transparent 78%),
+        radial-gradient(ellipse 96% 54% at 86% calc(82% - var(--sunset-p, 0) * 40%), rgba(226, 108, 162, 0.22), transparent 66%),
+        linear-gradient(180deg, rgba(12, 20, 36, 0) 20%, rgba(255, 168, 86, 0.14) 68%, rgba(226, 108, 162, 0.20) 90%, rgba(180, 96, 72, 0.16) 100%);
+      mix-blend-mode: soft-light;
+      transition: opacity 0.28s ease-out;
+    }
+
+    /* Layer content cleanly above ambient glow */
+    #announcementBar, header, #guestView, #staffPortal { position: relative; z-index: 2; }
+
+    /* Brand helper classes matched to Paarth Grand navy + blue + lime palette */
+    .brand-heading { font-family: 'Philosopher', Georgia, serif; }
+    .brand-bg-primary {
+      background: linear-gradient(135deg, #09111e 0%, #10213d 56%, #1d6fe8 100%) !important;
+      color: #f8fafc !important;
+    }
+    .brand-bg-primary-dark {
+      background: linear-gradient(90deg, #060b14 0%, #0d1b33 52%, #133163 100%) !important;
+      color: #e2ecf8 !important;
+    }
+    .brand-text-primary { color: var(--ink) !important; }
+    .brand-bg-accent { background-color: var(--gold-light) !important; }
+    .brand-border-accent { border-color: var(--line-strong) !important; }
+
+    /* Frosted-Glass Announcement Bar & Header */
+    #announcementBar {
+      border-bottom: 1px solid rgba(132, 204, 22, 0.25);
+      font-size: 13px !important;
+      color: #dbeafe !important;
+    }
+    header.sticky {
+      background: var(--header-bg) !important;
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid rgba(132, 204, 22, 0.36) !important;
+      box-shadow: 0 10px 28px rgba(4, 7, 13, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+    #headerLogoBox {
+      border-radius: 999px !important;
+      border: 1px solid rgba(132, 204, 22, 0.65) !important;
+      background: linear-gradient(180deg, #ffffff 0%, #eaf3ff 100%) !important;
+    }
+    #headerLogoFallback { color: #09111e !important; }
+    #hotelNameDisplay { color: #f8fafc !important; font-size: 22px !important; }
+    #hotelTaglineDisplay { color: #a9cdf5 !important; font-size: 11px !important; letter-spacing: 0.08em; text-transform: uppercase; }
+    #headerPhoneLink {
+      border-radius: 999px !important;
+      background: rgba(255, 255, 255, 0.10) !important;
+      border: 1px solid rgba(148, 197, 255, 0.30) !important;
+      color: #f8fafc !important;
+    }
+    #headerReviewLink {
+      border-radius: 999px !important;
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%) !important;
+      color: #061207 !important;
+      border: 1px solid rgba(217, 249, 157, 0.65) !important;
+    }
+    .pg-pill-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 36px; padding: 6px 12px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700;
+      border: 1px solid rgba(148, 197, 255, 0.28);
+      background: rgba(255, 255, 255, 0.10); color: #f8fafc;
+      cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .pg-pill-btn:hover { background: rgba(255, 255, 255, 0.18); border-color: rgba(132, 204, 22, 0.65); }
+
+    /* Hero Banner & Multi-Photo Carousel Controls */
+    #guestView > section > div {
+      border-radius: 24px !important;
+      border: 1px solid rgba(132, 204, 22, 0.42) !important;
+      box-shadow: 0 20px 44px rgba(9, 17, 30, 0.20), 0 0 24px var(--sunset-amber) !important;
+    }
+    #heroBannerCard {
+      min-height: 195px;
+      background: linear-gradient(135deg, rgba(9, 17, 30, 0.72) 0%, rgba(16, 33, 61, 0.58) 56%, rgba(29, 111, 232, 0.48) 100%) !important;
+    }
+    #heroBannerCard.has-hero-photo {
+      background: rgba(9, 17, 30, 0.28) !important;
+    }
+    #heroBannerCard .hero-text-shadow {
+      text-shadow: 0 2px 14px rgba(4, 7, 13, 0.85), 0 1px 4px rgba(4, 7, 13, 0.9);
+    }
+    @media (min-width: 640px) {
+      #heroBannerCard { min-height: 220px; }
+    }
+    @media (min-width: 768px) {
+      #heroBannerCard { min-height: 245px; }
+    }
+    #heroTitleDisplay { color: #f8fafc !important; font-size: clamp(26px, 4vw, 38px) !important; }
+    #prepTimeBadge, #gstBadge { color: #ecfccb !important; }
+    .hero-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(9, 17, 30, 0.52);
+      border: 1px solid rgba(132, 204, 22, 0.45);
+      color: #f8fafc;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+    .hero-nav-btn:hover {
+      background: rgba(9, 17, 30, 0.78);
+      border-color: rgba(163, 230, 53, 0.85);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .hero-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.22s ease;
+    }
+    .hero-dot.active {
+      width: 22px;
+      background: #a3e635;
+      border-color: #ecfccb;
+    }
+
+    /* Frosted Glass Cards, Sidebars & Controls (light + dark aware) */
+    .glass-surface,
+    #guestView main > div:first-child,
+    #guestView aside,
+    #staffPortal > div,
+    #staffSectionDesk > div,
+    #staffSectionDesk .grid > div,
+    #staffSectionBranding,
+    #staffSectionPayments,
+    #staffSectionSettings,
+    #staffSectionMenu,
+    .dish-card,
+    .modal-backdrop > div {
+      background: var(--surface) !important;
+      border: 1px solid var(--line) !important;
+      backdrop-filter: blur(18px) saturate(145%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      box-shadow: var(--shadow-sm) !important;
+      color: var(--ink) !important;
+    }
+    .dish-card {
+      position: relative;
+      border-radius: 16px !important;
+      padding: 16px !important;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .dish-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(250px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.16), var(--sunset-amber) 46%, transparent 74%);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .dish-card:hover { border-color: var(--line-strong) !important; }
+    .dish-card:hover::after,
+    .dish-card.is-tilting::after { opacity: 1; }
+    .dish-card.is-tilting { transition: transform 0.06s linear, border-color 0.2s ease, box-shadow 0.2s ease; }
+    .dish-card-info { cursor: pointer; }
+    .dish-modal-price { font-family: 'Philosopher', Georgia, serif; font-size: 32px; font-weight: 700; color: var(--gold); line-height: 1; }
+    .dish-modal-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line); }
+    .dish-modal-status.open { color: #16a34a; border-color: rgba(22, 163, 74, 0.35); background: rgba(22, 163, 74, 0.10); }
+    .dish-modal-status.closed { color: #dc2626; border-color: rgba(220, 38, 38, 0.35); background: rgba(220, 38, 38, 0.10); }
+    html[data-theme="dark"] .dish-modal-status.open { color: #4ade80; }
+    html[data-theme="dark"] .dish-modal-status.closed { color: #fca5a5; }
+    .dish-modal-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+    .dish-modal-add-btn {
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+      color: #061207; border: none; border-radius: 999px; padding: 11px 22px;
+      font-size: 14.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      box-shadow: 0 4px 0 #3f6212, 0 8px 18px rgba(132, 204, 22, 0.28);
+    }
+    .dish-modal-add-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    .dish-card.in-cart {
+      border-color: var(--gold-light) !important;
+      box-shadow: 0 10px 26px rgba(101, 163, 13, 0.16), 0 0 0 1px rgba(132, 204, 22, 0.30) !important;
+    }
+
+    /* Soft surfaces inside cards/forms */
+    #searchInput,
+    #guestView select,
+    #staffPortal input,
+    #staffPortal select,
+    #staffPortal textarea,
+    .modal-backdrop input,
+    .modal-backdrop select,
+    .modal-backdrop textarea,
+    .modal-backdrop pre {
+      background: var(--surface-soft) !important;
+      border: 1px solid var(--line-strong) !important;
+      color: var(--ink) !important;
+    }
+    #searchInput {
+      height: 46px; border-radius: 999px !important; padding: 0 18px !important; font-size: 16px !important;
+    }
+    #searchInput::placeholder { color: var(--muted) !important; }
+
+    /* Larger Mobile-Readable Typography */
+    .dish-name-text { font-size: 17px !important; font-weight: 700; color: var(--ink) !important; line-height: 1.28; }
+    .dish-desc-text { font-size: 13.5px !important; color: var(--muted) !important; line-height: 1.42; }
+    .dish-price-text { font-family: 'Philosopher', Georgia, serif; font-size: 23px !important; font-weight: 700; color: var(--gold) !important; line-height: 1; }
+    .veg-icon { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; border-radius: 3px; border: 1.5px solid var(--veg); flex-shrink: 0; }
+    .veg-icon::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--veg); }
+    .tag-cart { font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: rgba(132, 204, 22, 0.22); color: #3f6212; }
+    html[data-theme="dark"] .tag-cart { color: #bef264; }
+
+    /* Dark mode text contrast overrides for Tailwind utilities */
+    html[data-theme="dark"] .text-stone-900,
+    html[data-theme="dark"] .text-stone-800,
+    html[data-theme="dark"] .text-stone-700 { color: var(--ink) !important; }
+    html[data-theme="dark"] .text-stone-600,
+    html[data-theme="dark"] .text-stone-500,
+    html[data-theme="dark"] .text-stone-400 { color: var(--muted) !important; }
+    html[data-theme="dark"] .bg-\[\#FCF9F4\],
+    html[data-theme="dark"] .bg-\[\#FAF7F2\],
+    html[data-theme="dark"] .bg-white { background-color: var(--surface-soft) !important; }
+    html[data-theme="dark"] .border-\[\#E8DFD3\],
+    html[data-theme="dark"] .border-\[\#EFE7DA\],
+    html[data-theme="dark"] .border-\[\#E6DAC8\],
+    html[data-theme="dark"] .border-\[\#DDD2C2\] { border-color: var(--line) !important; }
+    html[data-theme="dark"] .bg-stone-100 { background: rgba(148, 163, 184, 0.16) !important; color: var(--ink) !important; }
+    html[data-theme="dark"] .bg-amber-50,
+    html[data-theme="dark"] .bg-amber-50\/90 { background: rgba(245, 158, 11, 0.14) !important; color: #fde68a !important; border-color: rgba(245, 158, 11, 0.35) !important; }
+    html[data-theme="dark"] .text-amber-950,
+    html[data-theme="dark"] .text-amber-900,
+    html[data-theme="dark"] .text-amber-800 { color: #fde68a !important; }
+    html[data-theme="dark"] .bg-amber-100 { background: rgba(132, 204, 22, 0.18) !important; color: #d9f99d !important; }
+
+    /* Mode Toggle Buttons (Take Away / Restaurant Reservation) */
+    #btnTakeAway, #btnRestaurant {
+      border-radius: 999px !important;
+      font-size: 14.5px !important;
+      padding: 10px 14px !important;
+    }
+    .mode-btn-inactive {
+      background: var(--surface-soft) !important;
+      color: var(--ink-soft) !important;
+      border-color: var(--line-strong) !important;
+    }
+
+    /* Category Pills */
+    #categoryTabs button {
+      border-radius: 999px !important;
+      font-size: 13.5px !important;
+      padding: 8px 15px !important;
+      font-weight: 700 !important;
+    }
+    .cat-btn-active {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 100%) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+    }
+    .cat-btn-inactive {
+      background: var(--surface) !important;
+      color: var(--ink-soft) !important;
+      border-color: var(--line-strong) !important;
+    }
+
+    /* Compact Recessed Navy Capsule Pill-Stepper with 3D Lime-Green Plus */
+    .qty-box {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(180deg, #09111e 0%, #10213d 54%, #0b1629 100%);
+      border: 1px solid rgba(148, 197, 255, 0.34); border-radius: 999px;
+      padding: 3px 4px 5px;
+      flex-shrink: 0; position: relative; z-index: 2;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 -1px 2px rgba(255, 255, 255, 0.08), 0 4px 10px rgba(9, 17, 30, 0.22);
+    }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 50%; border: none; font-size: 16px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .qty-btn.minus-btn {
+      background: #3b4d66; color: #eef6ff;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    }
+    .qty-btn.minus-btn:active:not(:disabled) { transform: scale(0.93); }
+    .qty-btn.minus-btn.is-zero {
+      background: #29374b; color: #8da2be; opacity: 0.9; cursor: not-allowed; box-shadow: none;
+    }
+    .qty-btn.plus-btn {
+      background: linear-gradient(160deg, #a3e635 0%, #84cc16 58%, #65a30d 100%);
+      color: #061207;
+      box-shadow: 0 3px 0 #3f6212, 0 5px 10px rgba(9, 17, 30, 0.30), inset 0 1px 1px rgba(236, 252, 203, 0.65);
+    }
+    .qty-btn.plus-btn:hover:not(:disabled) {
+      background: linear-gradient(160deg, #bef264 0%, #92dc1f 58%, #74b816 100%);
+    }
+    .qty-btn.plus-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #3f6212, 0 3px 5px rgba(9, 17, 30, 0.26), inset 0 1px 1px rgba(236, 252, 203, 0.5);
+    }
+    .qty-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .qty-val {
+      min-width: 18px; text-align: center; font-weight: 800; font-size: 14px;
+      font-variant-numeric: tabular-nums; color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Checkout Button & Mobile Cart Bar */
+    #desktopCheckoutBtn {
+      border-radius: 999px !important;
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%) !important;
+      color: #061207 !important;
+      font-size: 15px !important;
+      font-weight: 800 !important;
+      box-shadow: 0 4px 0 #3f6212, 0 10px 20px rgba(132, 204, 22, 0.26) !important;
+    }
+    #mobileCartBar {
+      background: var(--header-bg) !important;
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      border-radius: 999px !important;
+      border: 1px solid rgba(132, 204, 22, 0.40) !important;
+      padding: 10px 18px !important;
+    }
+    #mobileCartBar span:last-child { color: #bef264 !important; font-size: 14px !important; }
+
+    /* Menu Mode Note */
+    #menuModeNoteText { font-size: 13px !important; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(3, 7, 15, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 70; display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .toast-banner {
+      position: fixed; bottom: 88px; left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 95;
+      background: #09111e !important; color: #f8fafc !important;
+      border: 1px solid rgba(132, 204, 22, 0.55) !important;
+      border-radius: 999px !important; font-size: 13.5px !important;
+    }
+    .toast-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 640px) {
+      #hotelNameDisplay { font-size: 19px !important; }
+      .dish-name-text { font-size: 17.5px !important; }
+      .dish-desc-text { font-size: 14px !important; }
+      .dish-price-text { font-size: 24px !important; }
+      #categoryTabs button { font-size: 14px !important; padding: 9px 16px !important; }
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #kotPrintArea, #kotPrintArea * { visibility: visible !important; }
+      #kotPrintArea {
+        position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important;
+        margin: 0 !important; padding: 16px !important; background: #ffffff !important; color: #000000 !important; border: none !important;
+      }
+      .ambient-3d, .sunset-horizon, #sunsetOverlay, .scroll-progress-bar { display: none !important; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="min-h-screen pb-24 lg:pb-12">
+  <div class="ambient-3d" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="sunset-horizon" aria-hidden="true"></div>
+  <div id="sunsetOverlay" aria-hidden="true"></div>
+  <div class="scroll-progress-bar" aria-hidden="true"></div>
+  <!-- Announcement Bar -->
+  <div id="announcementBar" class="brand-bg-primary-dark text-amber-100 text-xs sm:text-sm font-medium py-2 px-4 text-center">
+    <span id="announcementText">Minimum preparation time is 20 minutes • Advance payment required to confirm orders &amp; reservations</span>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 brand-bg-primary text-white shadow-lg border-b border-amber-400/30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="headerLogoBox" class="w-11 h-11 rounded-xl bg-amber-100/10 border border-amber-300/40 flex items-center justify-center overflow-hidden shrink-0 transition-all">
+          <img id="headerLogoImg" src="" alt="Hotel Paarth Grand Logo" class="hidden w-full h-full object-contain" />
+          <span id="headerLogoFallback" class="brand-heading font-bold text-amber-300 text-lg">PG</span>
+        </div>
+        <div id="headerTitleBlock" class="min-w-0">
+          <h1 id="hotelNameDisplay" class="brand-heading text-lg sm:text-xl font-bold text-amber-100 truncate">Hotel Paarth Grand</h1>
+          <p id="hotelTaglineDisplay" class="text-[11px] sm:text-xs text-amber-200/80 truncate">Pure Vegetarian Dining, Take Away &amp; Table Reservations</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="themeToggleBtn" type="button" onclick="toggleTheme()" class="pg-pill-btn" title="Toggle Day / Night Theme">&#127769; <span id="themeLabel" class="hidden sm:inline">Night</span></button>
+        <a id="headerPhoneLink" href="tel:+919557085656" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100/10 hover:bg-amber-100/20 border border-amber-300/35 text-amber-100 text-xs font-bold transition">
+          <span id="headerPhoneDisplay">+91 95570 85656</span>
+        </a>
+        <a id="headerReviewLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#25050C] text-xs font-extrabold transition shadow-sm">
+          <span>★ Review</span>
+        </a>
+        <span id="staffRoleBadge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-300 text-[#25050C]"></span>
+        <button id="lockStaffBtn" type="button" onclick="lockStaffPortal()" class="hidden px-3.5 py-2 rounded-xl bg-red-950/80 hover:bg-red-900 border border-red-300/40 text-red-100 text-xs sm:text-sm font-bold transition cursor-pointer">
+          Lock View
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 1. GUEST ORDERING & RESERVATION VIEW (DEFAULT VISIBLE)                -->
+  <!-- ===================================================================== -->
+  <div id="guestView">
+    <!-- Hero Banner -->
+    <section class="max-w-7xl mx-auto px-4 pt-4">
+      <div id="heroBannerCard" class="relative overflow-hidden rounded-2xl brand-bg-primary text-white shadow-md border border-amber-500/25 min-h-[195px] sm:min-h-[220px] md:min-h-[245px] flex flex-col justify-between">
+        <!-- Layered multi-photo carousel background -->
+        <div id="heroBannerSlides" class="absolute inset-0 w-full h-full overflow-hidden rounded-[inherit] pointer-events-none"></div>
+        <!-- Light directional scrim so photos remain clearly visible while keeping text legible -->
+        <div id="heroBannerScrim" class="hidden absolute inset-0 bg-gradient-to-t from-[#09111e]/72 via-[#09111e]/25 to-[#09111e]/15 pointer-events-none"></div>
+
+        <!-- Carousel Prev/Next Buttons (shown when >= 2 photos) -->
+        <button id="heroPrevBtn" type="button" onclick="prevHeroSlide()" aria-label="Previous hero photo" class="hero-nav-btn left-2.5 sm:left-3.5 hidden">
+          &lsaquo;
+        </button>
+        <button id="heroNextBtn" type="button" onclick="nextHeroSlide()" aria-label="Next hero photo" class="hero-nav-btn right-2.5 sm:right-3.5 hidden">
+          &rsaquo;
+        </button>
+
+        <div class="relative z-[2] my-auto p-5 sm:p-6 md:px-10 md:py-7 pb-10 sm:pb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+          <div class="hero-text-shadow">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/45 backdrop-blur-sm text-amber-200 text-xs font-semibold border border-amber-300/35">
+              <span id="prepTimeBadge">Min. 20 mins prep</span>
+              <span>•</span>
+              <span id="gstBadge">5% GST</span>
+            </span>
+            <h2 id="heroTitleDisplay" class="brand-heading text-2xl sm:text-3xl md:text-4xl font-bold mt-2 text-amber-50">Welcome to Hotel Paarth Grand</h2>
+            <p class="text-xs sm:text-sm text-amber-50/95 mt-1 max-w-2xl">
+              Order fresh Take Away meals or reserve your table in advance. Certain beverages are served exclusively for Dine-In.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 text-xs shrink-0">
+            <div class="bg-black/45 backdrop-blur-sm border border-amber-200/30 rounded-xl px-3.5 py-2.5">
+              <div class="text-amber-300 font-semibold">Take Away</div>
+              <div id="heroTakeAwayTiming" class="text-white font-bold mt-0.5">10:00 AM – 11:00 PM</div>
+            </div>
+            <div class="bg-black/45 backdrop-blur-sm border border-amber-200/30 rounded-xl px-3.5 py-2.5">
+              <div class="text-amber-300 font-semibold">Restaurant</div>
+              <div id="heroRestaurantTiming" class="text-white font-bold mt-0.5">08:00 AM – 11:30 PM</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carousel Dot Indicators (shown when >= 2 photos) -->
+        <div id="heroDots" class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-sm border border-white/20"></div>
+      </div>
+    </section>
+
+    <!-- Main Ordering Grid -->
+    <div class="max-w-7xl mx-auto px-4 pt-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <main class="lg:col-span-8 space-y-4">
+        <div class="bg-white border border-[#E8DFD3] rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnTakeAway" type="button" onclick="setOrderType('Take Away')" class="py-2.5 px-3 rounded-xl text-sm font-bold border transition cursor-pointer">
+              Take Away
+            </button>
+            <button id="btnRestaurant" type="button" onclick="setOrderType('Restaurant Reservation')" class="py-2.5 px-3 rounded-xl text-sm font-bold border transition cursor-pointer">
+              Restaurant Reservation
+            </button>
+          </div>
+
+          <div id="servicePausedNotice" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm font-semibold">
+            This service is currently paused by Hotel Paarth Grand. Please switch to the other option or check back soon.
+          </div>
+
+          <div id="modeSwitchBanner" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm flex items-start justify-between gap-3">
+            <div id="modeSwitchBannerText" class="leading-relaxed"></div>
+            <button type="button" onclick="dismissModeBanner()" class="shrink-0 w-6 h-6 rounded-lg bg-amber-200/80 hover:bg-amber-300 flex items-center justify-center font-bold text-amber-950 cursor-pointer">&times;</button>
+          </div>
+
+          <div id="reservationCallNotice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs sm:text-sm font-semibold flex flex-wrap items-center justify-between gap-2">
+            <span>Please call us to confirm your table reservation:</span>
+            <a id="reservationCallLink" href="tel:+919557085656" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg brand-bg-primary text-amber-100 text-xs font-bold">
+              <span id="reservationCallNumber">+91 95570 85656</span>
+            </a>
+          </div>
+
+          <input id="searchInput" type="text" oninput="handleSearch(this.value)" placeholder="Search dishes, beverages, breads, thali..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5DCCD] bg-[#FCF9F4] text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40" />
+
+          <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <div class="text-xs font-medium text-stone-600 bg-[#FCF9F4] border border-[#E8DFD3] rounded-xl px-3 py-2 flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full brand-bg-accent shrink-0"></span>
+            <span id="menuModeNoteText">Showing Take Away menu • Some beverages are Dine-In only</span>
+          </div>
+        </div>
+
+        <div id="menuContainer" class="space-y-6"></div>
+      </main>
+
+      <!-- Desktop Cart Sidebar -->
+      <aside class="hidden lg:block lg:col-span-4 sticky top-24 bg-white border border-[#E8DFD3] rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between pb-3 border-b border-[#EFE7DA]">
+          <h2 class="brand-heading text-xl font-bold brand-text-primary">Your Order</h2>
+          <span id="sidebarOrderType" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Take Away</span>
+        </div>
+
+        <div id="desktopCartItems" class="divide-y divide-dashed divide-[#E8DFD3] max-h-80 overflow-y-auto my-3 pr-1"></div>
+        <div id="desktopTotals" class="border-t border-[#E8DFD3] pt-3 space-y-1.5 text-sm"></div>
+
+        <button id="desktopCheckoutBtn" type="button" onclick="openCheckoutModal()" disabled class="mt-4 w-full py-3 rounded-xl brand-bg-primary hover:opacity-95 disabled:opacity-40 text-amber-100 font-bold text-sm transition cursor-pointer disabled:cursor-not-allowed">
+          Proceed to Checkout
+        </button>
+      </aside>
+    </div>
+
+    <!-- Mobile Floating Cart Bar -->
+    <div id="mobileCartBar" onclick="openCheckoutModal()" class="hidden lg:hidden fixed bottom-3 left-3 right-3 z-40 brand-bg-primary-dark text-amber-100 rounded-2xl px-4 py-3.5 shadow-2xl border border-amber-400/40 flex items-center justify-between cursor-pointer">
+      <span id="mobileCartCount" class="text-xs font-bold bg-amber-400/20 px-2.5 py-1 rounded-lg">0 items</span>
+      <span id="mobileCartTotal" class="font-bold text-sm">₹0.00</span>
+      <span class="text-xs font-bold text-amber-300">Checkout →</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. STAFF PORTAL (COMPLETELY HIDDEN UNTIL PIN-UNLOCKED)                -->
+  <!-- ===================================================================== -->
+  <section id="staffPortal" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Staff Sub-Navigation -->
+    <div class="bg-white rounded-2xl border border-[#E6DAC8] p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="staffNavDesk" type="button" onclick="switchStaffSection('desk')" class="px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+            Order Desk Dashboard
+          </button>
+          <button id="staffNavBranding" type="button" onclick="switchStaffSection('branding')" class="hidden px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+            Branding &amp; Visuals
+          </button>
+          <button id="staffNavPayments" type="button" onclick="switchStaffSection('payments')" class="hidden px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+            Payments &amp; QR Code
+          </button>
+          <button id="staffNavSettings" type="button" onclick="switchStaffSection('settings')" class="hidden px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+            Timings &amp; Settings
+          </button>
+          <button id="staffNavMenu" type="button" onclick="switchStaffSection('menu')" class="hidden px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+            Menu Manager
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+          <span id="staffModePill" class="px-2.5 py-1 rounded-full font-bold bg-amber-100 text-amber-900">Demo Mode</span>
+          <span id="staffSyncStatus" class="text-stone-500">Ready</span>
+        </div>
+      </div>
+
+      <!-- New Order Alert Banner -->
+      <div id="newOrderAlertBanner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs sm:text-sm flex items-center justify-between gap-3">
+        <div id="newOrderAlertText" class="font-bold"></div>
+        <button type="button" onclick="dismissNewOrderAlert()" class="px-2.5 py-1 rounded-lg bg-emerald-200/80 hover:bg-emerald-300 text-emerald-950 font-bold text-xs cursor-pointer">
+          Dismiss
+        </button>
+      </div>
+    </div>
+
+    <!-- Staff Subsection A: Order Desk Dashboard -->
+    <div id="staffSectionDesk" class="space-y-5">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="bg-white rounded-2xl border border-[#E6DAC8] p-4 shadow-sm">
+          <div class="text-[11px] font-semibold text-stone-500 uppercase">Total Orders</div>
+          <div id="kpiTotalOrders" class="text-2xl font-extrabold text-[#3E0D18] mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#E6DAC8] p-4 shadow-sm">
+          <div class="text-[11px] font-semibold text-stone-500 uppercase">TA / Dine-In</div>
+          <div id="kpiSplit" class="text-lg font-extrabold text-stone-900 mt-1">0 / 0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#E6DAC8] p-4 shadow-sm">
+          <div class="text-[11px] font-semibold text-stone-500 uppercase">Pending Pay</div>
+          <div id="kpiPendingPay" class="text-2xl font-extrabold text-amber-700 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#E6DAC8] p-4 shadow-sm">
+          <div class="text-[11px] font-semibold text-stone-500 uppercase">Subtotal</div>
+          <div id="kpiSubtotal" class="text-lg font-extrabold text-stone-900 mt-1">₹0.00</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#E6DAC8] p-4 shadow-sm">
+          <div class="text-[11px] font-semibold text-stone-500 uppercase">GST</div>
+          <div id="kpiGst" class="text-lg font-extrabold text-stone-900 mt-1">₹0.00</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-[#C58F38]/60 p-4 shadow-sm bg-[#FCF7EE]">
+          <div class="text-[11px] font-semibold text-[#3E0D18] uppercase">Grand Total</div>
+          <div id="kpiGrandTotal" class="text-lg font-extrabold text-[#3E0D18] mt-1">₹0.00</div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-[#E6DAC8] p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="pollOrders(true)" class="px-3.5 py-2 rounded-xl brand-bg-primary text-amber-100 text-xs font-bold cursor-pointer">Sync Orders</button>
+          <button type="button" onclick="requestDesktopNotifications()" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold cursor-pointer">Enable Sound &amp; Alerts</button>
+          <button type="button" onclick="simulateIncomingOrder()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold cursor-pointer">+ Test Order</button>
+          <button type="button" onclick="exportOrdersCSV()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">Export CSV</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="orderSearch" type="search" oninput="renderOrders()" placeholder="Search ID, guest, phone..." class="px-3 py-2 rounded-xl border border-[#E6DAC8] bg-[#FAF7F2] text-xs w-48" />
+          <select id="typeFilter" onchange="renderOrders()" class="px-3 py-2 rounded-xl border border-[#E6DAC8] bg-[#FAF7F2] text-xs font-semibold">
+            <option value="ALL">All Types</option>
+            <option value="Take Away">Take Away</option>
+            <option value="Restaurant Reservation">Restaurant Reservation</option>
+          </select>
+          <select id="statusFilter" onchange="renderOrders()" class="px-3 py-2 rounded-xl border border-[#E6DAC8] bg-[#FAF7F2] text-xs font-semibold">
+            <option value="ALL">All Statuses</option>
+            <option value="New">New</option>
+            <option value="Payment Verified">Payment Verified</option>
+            <option value="Preparing">Preparing</option>
+            <option value="Ready">Ready</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-[#E6DAC8] p-5 shadow-sm">
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[#E6DAC8] text-stone-500 uppercase text-[11px]">
+                <th class="py-2.5 pr-3">Order</th>
+                <th class="py-2.5 px-3">Guest &amp; Time</th>
+                <th class="py-2.5 px-3">Items</th>
+                <th class="py-2.5 px-3">Total</th>
+                <th class="py-2.5 px-3">Advance / UTR</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 pl-3 text-right">KOT</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody" class="divide-y divide-[#F2EAE0]"></tbody>
+          </table>
+        </div>
+        <div id="ordersCardsContainer" class="md:hidden space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- Staff Subsection B: Branding & Visuals -->
+    <div id="staffSectionBranding" class="hidden bg-white rounded-2xl border border-[#E6DAC8] p-5 shadow-sm space-y-4">
+      <h2 class="brand-heading text-xl font-bold brand-text-primary">Branding &amp; Visual Controls</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Hotel Name</label>
+          <input id="admHotelName" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Tagline</label>
+          <input id="admTagline" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Hero Title</label>
+          <input id="admHeroTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Announcement Banner</label>
+          <input id="admAnnouncement" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Hotel Phone Number (visible in header)</label>
+          <input id="admPhone" type="tel" placeholder="+91 95570 85656" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Google Review Link (optional button)</label>
+          <input id="admGoogleReviewUrl" type="url" placeholder="https://g.page/r/.../review" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="p-3.5 rounded-xl bg-[#FCF9F4] border border-[#E8DFD3] space-y-2">
+          <label class="block text-xs font-bold">Logo Upload or URL</label>
+          <input type="file" accept="image/*" onchange="handleImageUpload(event, 'logo')" class="text-xs w-full" />
+          <input id="admLogoUrl" type="url" placeholder="https://... logo URL" class="w-full px-3 py-1.5 rounded-lg border border-[#DDD2C2] text-xs bg-white" />
+          <div class="flex flex-wrap items-center gap-3 pt-1 text-xs">
+            <label class="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
+              <input id="admLogoWide" type="checkbox" class="w-4 h-4 accent-[#3E0D18]" />
+              <span>Wide / Horizontal Logo (no crop, white background)</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 font-semibold cursor-pointer">
+              <input id="admShowHeaderText" type="checkbox" class="w-4 h-4 accent-[#3E0D18]" />
+              <span>Show Hotel Name &amp; Tagline in Header</span>
+            </label>
+          </div>
+          <button type="button" onclick="clearBrandingImage('logo')" class="text-xs text-red-700 font-semibold underline cursor-pointer">Remove Logo</button>
+        </div>
+
+        <!-- Upgraded Multi-Photo Hero Banner Manager -->
+        <div class="p-3.5 rounded-xl bg-[#FCF9F4] border border-[#E8DFD3] space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block text-xs font-bold">Hero Banner Photos (Multi-Photo Carousel)</label>
+            <span id="admBannerCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">0 photos</span>
+          </div>
+          <input type="file" accept="image/*" multiple onchange="handleMultiBannerUpload(event)" class="text-xs w-full" />
+          <div class="flex items-center gap-2">
+            <input id="admBannerUrl" type="url" placeholder="https://... paste banner photo URL" onkeydown="if(event.key==='Enter'){event.preventDefault();addBannerPhotoUrl();}" class="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-[#DDD2C2] text-xs bg-white" />
+            <button type="button" onclick="addBannerPhotoUrl()" class="shrink-0 px-3 py-1.5 rounded-lg brand-bg-primary text-amber-100 text-xs font-bold cursor-pointer">+ Add Photo</button>
+          </div>
+          <div id="admBannerGallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1"></div>
+          <button type="button" onclick="clearBrandingImage('banner')" class="text-xs text-red-700 font-semibold underline cursor-pointer">Clear All Banner Photos</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Primary Color</label>
+          <input id="admPrimaryColor" type="color" class="w-full h-10 rounded-lg border border-[#DDD2C2] cursor-pointer" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Accent Color</label>
+          <input id="admAccentColor" type="color" class="w-full h-10 rounded-lg border border-[#DDD2C2] cursor-pointer" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Font Family</label>
+          <select id="admFont" class="w-full px-2.5 py-2 rounded-xl border border-[#DDD2C2] text-xs bg-white">
+            <option value="'Philosopher', Georgia, serif">Philosopher</option>
+            <option value="'Inter', system-ui, sans-serif">Inter</option>
+            <option value="'Plus Jakarta Sans', system-ui, sans-serif">Plus Jakarta Sans</option>
+            <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Corner Radius</label>
+          <select id="admRadius" class="w-full px-2.5 py-2 rounded-xl border border-[#DDD2C2] text-xs bg-white">
+            <option value="8px">Compact (8px)</option>
+            <option value="14px">Rounded (14px)</option>
+            <option value="20px">Soft (20px)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-between gap-2">
+        <button type="button" onclick="resetBrandingDefaults()" class="px-4 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold cursor-pointer">Reset Visuals</button>
+        <button type="button" onclick="saveBrandingFromAdmin()" class="px-5 py-2 rounded-xl brand-bg-primary text-amber-100 text-xs font-bold cursor-pointer">Save Branding</button>
+      </div>
+    </div>
+
+    <!-- Staff Subsection C: Payments & QR Code -->
+    <div id="staffSectionPayments" class="hidden bg-white rounded-2xl border border-[#E6DAC8] p-5 shadow-sm space-y-4">
+      <h2 class="brand-heading text-xl font-bold brand-text-primary">Advance Payments, QR Code &amp; Gateways</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">WhatsApp Receiver (digits)</label>
+          <input id="admWhatsapp" type="text" placeholder="919557085656" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">UPI ID</label>
+          <input id="admUpiId" type="text" placeholder="paarthgrand@upi" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Advance Mode</label>
+          <select id="admAdvanceMode" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm bg-white">
+            <option value="full">Full Order Total (incl. GST)</option>
+            <option value="percent">Percentage (%)</option>
+            <option value="fixed">Fixed Token (₹)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Advance Value</label>
+          <input id="admAdvanceValue" type="number" min="0" step="1" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-[#FCF9F4] border border-[#E8DFD3] space-y-2">
+        <label class="block text-xs font-bold">QR Code Upload or URL</label>
+        <input type="file" accept="image/*" onchange="handleImageUpload(event, 'qr')" class="text-xs w-full" />
+        <input id="admQrUrl" type="url" placeholder="https://... QR image URL" class="w-full px-3 py-1.5 rounded-lg border border-[#DDD2C2] text-xs bg-white" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Payment Instructions</label>
+        <textarea id="admPaymentInstructions" rows="2" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm"></textarea>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-[#FCF9F4] border border-[#E8DFD3] space-y-3">
+        <div class="text-xs font-bold text-stone-800">Custom Payment Gateway Links</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="gwLabel" type="text" placeholder="Gateway name" class="px-3 py-2 rounded-lg border border-[#DDD2C2] text-xs bg-white" />
+          <input id="gwUrl" type="url" placeholder="https://payment-link..." class="px-3 py-2 rounded-lg border border-[#DDD2C2] text-xs bg-white" />
+          <button type="button" onclick="addPaymentGateway()" class="px-3 py-2 rounded-lg brand-bg-primary text-amber-100 text-xs font-bold cursor-pointer">+ Add Gateway</button>
+        </div>
+        <div id="admGatewayList" class="space-y-1.5"></div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="savePaymentsFromAdmin()" class="px-5 py-2 rounded-xl brand-bg-primary text-amber-100 text-xs font-bold cursor-pointer">Save Payments</button>
+      </div>
+    </div>
+
+    <!-- Staff Subsection D: Timings & Settings -->
+    <div id="staffSectionSettings" class="hidden bg-white rounded-2xl border border-[#E6DAC8] p-5 shadow-sm space-y-4">
+      <h2 class="brand-heading text-xl font-bold brand-text-primary">Timings, Apps Script Bridge &amp; Security</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Take Away Timings</label>
+          <input id="admTakeAwayTiming" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Restaurant Timings</label>
+          <input id="admRestaurantTiming" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Minimum Prep Time (mins)</label>
+          <input id="admMinPrep" type="number" min="5" max="180" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">GST Rate (%)</label>
+          <input id="admGstRate" type="number" min="0" max="28" step="0.5" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Admin PIN (Admin Panel + Desk)</label>
+          <input id="admPin" type="text" minlength="4" maxlength="12" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Staff PIN (Order Desk Only)</label>
+          <input id="admStaffPin" type="text" minlength="4" maxlength="12" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Polling Interval (sec)</label>
+          <input id="admPollInterval" type="number" min="5" max="300" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Google Apps Script Web App URL</label>
+          <input id="admWebAppUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Shared API Token (optional)</label>
+          <input id="admApiToken" type="password" placeholder="Match SHARED_TOKEN in Code.gs" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-5 p-3.5 rounded-xl bg-[#FCF9F4] border border-[#E8DFD3] text-xs font-bold">
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input id="admPauseTakeAway" type="checkbox" class="w-4 h-4" />
+          <span>Pause Take Away</span>
+        </label>
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input id="admPauseRestaurant" type="checkbox" class="w-4 h-4" />
+          <span>Pause Restaurant</span>
+        </label>
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input id="admDemoMode" type="checkbox" class="w-4 h-4" />
+          <span>Demo Mode (no sheet polling)</span>
+        </label>
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input id="admSoundEnabled" type="checkbox" class="w-4 h-4" />
+          <span>Sound Chime on New Order</span>
+        </label>
+      </div>
+
+      <div class="flex flex-wrap justify-between gap-2">
+        <button type="button" onclick="resetAllSavedData()" class="px-4 py-2 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-bold cursor-pointer">Reset All Saved Data</button>
+        <button type="button" onclick="saveSettingsFromAdmin()" class="px-5 py-2 rounded-xl brand-bg-primary text-amber-100 text-xs font-bold cursor-pointer">Save Timings &amp; Settings</button>
+      </div>
+    </div>
+
+    <!-- Staff Subsection E: Menu Manager -->
+    <div id="staffSectionMenu" class="hidden bg-white rounded-2xl border border-[#E6DAC8] p-5 shadow-sm space-y-4">
+      <h2 class="brand-heading text-xl font-bold brand-text-primary">Menu Manager</h2>
+
+      <div class="p-3.5 rounded-xl bg-[#FCF9F4] border border-[#E8DFD3] space-y-3">
+        <input id="menuEditId" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <select id="menuItemCat" class="px-3 py-2 rounded-xl border border-[#DDD2C2] text-xs bg-white font-semibold">
+            <option>Beverages</option>
+            <option>Quick Bites &amp; Snacks</option>
+            <option>Breakfast</option>
+            <option>Soup</option>
+            <option>Starters</option>
+            <option>Chinese</option>
+            <option>Main Course — Dal &amp; Lentils</option>
+            <option>Main Course — Vegetables</option>
+            <option>Main Course — Paneer Specialties</option>
+            <option>Rice &amp; Biryani</option>
+            <option>Breads</option>
+            <option>Salads &amp; Raita</option>
+            <option>Desserts</option>
+            <option>Thali</option>
+          </select>
+          <input id="menuItemName" type="text" placeholder="Dish name" class="px-3 py-2 rounded-xl border border-[#DDD2C2] text-xs bg-white" />
+          <input id="menuItemPrice" type="number" min="1" placeholder="Price (₹)" class="px-3 py-2 rounded-xl border border-[#DDD2C2] text-xs bg-white" />
+        </div>
+        <input id="menuItemDesc" type="text" placeholder="Optional description" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-xs bg-white" />
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-4 text-xs font-semibold">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="menuItemInStock" type="checkbox" checked class="w-4 h-4" />
+              <span>In Stock</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="menuItemTakeAway" type="checkbox" checked class="w-4 h-4" />
+              <span>Take Away</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="menuItemRestaurant" type="checkbox" checked class="w-4 h-4" />
+              <span>Dine-In</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="menuCancelBtn" type="button" onclick="resetMenuForm()" class="hidden px-3 py-1.5 rounded-xl bg-stone-200 text-stone-700 text-xs font-bold cursor-pointer">Cancel</button>
+            <button type="button" onclick="saveMenuItem()" class="px-4 py-1.5 rounded-xl brand-bg-primary text-amber-100 text-xs font-bold cursor-pointer">Save Dish</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="admMenuFilterAll" type="button" onclick="setAdminMenuFilter('all')" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer">All</button>
+          <button id="admMenuFilterTakeAway" type="button" onclick="setAdminMenuFilter('takeAway')" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer">Take Away</button>
+          <button id="admMenuFilterRestaurant" type="button" onclick="setAdminMenuFilter('restaurant')" class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer">Dine-In</button>
+        </div>
+        <button type="button" onclick="resetMenuToDefault()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-bold cursor-pointer">Reset Default Menu</button>
+      </div>
+
+      <div id="admMenuList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+    </div>
+  </section>
+
+  <!-- Toast -->
+  <div id="toastBanner" class="toast-banner px-4 py-2.5 rounded-xl bg-stone-900 text-amber-100 text-xs sm:text-sm font-semibold shadow-xl border border-amber-400/30"></div>
+
+  <!-- Dish Quick-View Modal -->
+  <div id="dishModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="rounded-3xl w-full max-w-md p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3 pb-3" style="border-bottom:1px solid var(--line);">
+        <div>
+          <div id="dishModalBadges" class="flex items-center flex-wrap gap-1.5 mb-2"></div>
+          <h2 id="dishModalTitle" class="brand-heading text-2xl font-bold" style="color:var(--ink);">Dish Name</h2>
+        </div>
+        <button type="button" onclick="closeModal('dishModal')" class="px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer" style="background:var(--surface-soft);border:1px solid var(--line-strong);color:var(--ink);">Close</button>
+      </div>
+      <p id="dishModalDesc" class="text-sm leading-relaxed" style="color:var(--muted);margin:0;"></p>
+      <div id="dishModalVariantWrap" class="hidden"></div>
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <span id="dishModalPrice" class="dish-modal-price">₹0</span>
+        <span id="dishModalStatus" class="dish-modal-status open"><span class="dish-modal-dot"></span>Available</span>
+      </div>
+      <div class="flex items-center justify-between gap-3 pt-3 flex-wrap" style="border-top:1px solid var(--line);">
+        <div class="qty-box">
+          <button type="button" id="dishModalDec" class="qty-btn minus-btn" onclick="stepDishModalQty(-1)" aria-label="Decrease quantity">&minus;</button>
+          <span id="dishModalQty" class="qty-val">1</span>
+          <button type="button" id="dishModalInc" class="qty-btn plus-btn" onclick="stepDishModalQty(1)" aria-label="Increase quantity">+</button>
+        </div>
+        <button type="button" id="dishModalAddBtn" class="dish-modal-add-btn" onclick="confirmDishModalAdd()">Add to Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff PIN Modal -->
+  <div id="staffPinModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="bg-white border border-[#E8DFD3] rounded-2xl w-full max-w-sm p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="brand-heading text-xl font-bold brand-text-primary">Staff / Admin Login</h2>
+        <button type="button" onclick="closeModal('staffPinModal')" class="w-8 h-8 rounded-lg bg-stone-100 font-bold cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-stone-500">
+        Enter <span class="font-mono font-bold">1111</span> for Staff (Order Desk only) or <span class="font-mono font-bold">1234</span> for Admin (Desk + Admin Panel).
+      </p>
+      <form onsubmit="verifyStaffPin(event)" class="space-y-3">
+        <input id="staffPinInput" type="password" inputmode="numeric" maxlength="12" required placeholder="Enter Staff or Admin PIN" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD2C2] text-sm tracking-widest" />
+        <p id="staffPinError" class="hidden text-xs font-semibold text-red-600">Incorrect PIN. Please try again.</p>
+        <button type="submit" class="w-full py-2.5 rounded-xl brand-bg-primary text-amber-100 font-bold text-sm cursor-pointer">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Guest Checkout Modal -->
+  <div id="checkoutModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="bg-white border border-[#E8DFD3] rounded-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-[#EFE7DA]">
+        <div>
+          <h2 class="brand-heading text-xl font-bold brand-text-primary">Checkout</h2>
+          <p id="checkoutModeSubtitle" class="text-xs text-stone-500">Take Away</p>
+        </div>
+        <button type="button" onclick="closeModal('checkoutModal')" class="w-8 h-8 rounded-lg bg-stone-100 font-bold cursor-pointer">&times;</button>
+      </div>
+
+      <div id="checkoutCartPreview" class="divide-y divide-dashed divide-[#E8DFD3] max-h-44 overflow-y-auto my-3"></div>
+      <div id="checkoutTotals" class="bg-[#FCF9F4] border border-[#E8DFD3] rounded-xl p-3.5 space-y-1.5 text-sm mb-4"></div>
+
+      <form id="checkoutForm" onsubmit="handleCheckoutSubmit(event)" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="custName" class="block text-xs font-semibold text-stone-700 mb-1">Full Name *</label>
+            <input id="custName" type="text" required placeholder="Guest name" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+          </div>
+          <div>
+            <label for="custPhone" class="block text-xs font-semibold text-stone-700 mb-1">Mobile Number *</label>
+            <input id="custPhone" type="tel" required placeholder="10-digit number" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label id="custTimeLabel" for="custTime" class="block text-xs font-semibold text-stone-700 mb-1">Pickup Time *</label>
+            <input id="custTime" type="time" required class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+          </div>
+          <div id="guestsField" class="hidden">
+            <label for="custGuests" class="block text-xs font-semibold text-stone-700 mb-1">Number of Guests *</label>
+            <input id="custGuests" type="number" min="1" max="50" value="2" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label for="custNotes" class="block text-xs font-semibold text-stone-700 mb-1">Special Instructions (Optional)</label>
+          <textarea id="custNotes" rows="2" placeholder="Less spicy, Jain preparation, table preference..." class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm"></textarea>
+        </div>
+
+        <div class="rounded-xl bg-amber-50/90 border border-amber-300 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wide text-amber-950">Advance Payment Required</div>
+              <div id="advanceAmountText" class="text-sm font-bold text-stone-800 mt-0.5">Payable Advance: ₹0.00</div>
+            </div>
+            <div id="upiCopyRow" class="hidden items-center gap-1.5 bg-white border border-amber-300 rounded-lg px-2.5 py-1 text-xs">
+              <span id="upiIdDisplay" class="font-mono font-semibold text-stone-800"></span>
+              <button type="button" onclick="copyUpiId()" class="text-amber-800 font-bold underline cursor-pointer">Copy</button>
+            </div>
+          </div>
+
+          <p id="paymentInstructionsText" class="text-xs text-stone-700 leading-relaxed"></p>
+
+          <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+            <div id="checkoutQrWrap" class="hidden w-28 h-28 rounded-xl bg-white border border-amber-200 p-1.5 shrink-0">
+              <img id="checkoutQrImg" src="" alt="Payment QR Code" class="w-full h-full object-contain rounded-lg" />
+            </div>
+            <div id="paymentGatewaysList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <label for="upiRef" class="block text-xs font-semibold text-stone-700 mb-1">UPI / Transaction Reference ID (Optional)</label>
+            <input id="upiRef" type="text" placeholder="e.g., UTR / Ref number" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-sm" />
+          </div>
+
+          <label class="flex items-start gap-2.5 text-xs font-semibold text-stone-800 cursor-pointer">
+            <input id="advanceConfirm" type="checkbox" required class="mt-0.5 w-4 h-4 rounded accent-amber-700" />
+            <span>I confirm that advance payment is required and I have initiated/completed it for this order.</span>
+          </label>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition cursor-pointer">
+          Submit Order &amp; Prepare Receipt
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Guest Receipt Modal -->
+  <div id="receiptModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="bg-white border border-[#E8DFD3] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between pb-2 border-b border-[#EFE7DA]">
+        <h2 class="brand-heading text-xl font-bold brand-text-primary">Order Receipt</h2>
+        <button type="button" onclick="closeModal('receiptModal')" class="w-8 h-8 rounded-lg bg-stone-100 font-bold cursor-pointer">&times;</button>
+      </div>
+      <p id="sheetSubmitStatus" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"></p>
+      <pre id="receiptSummary" class="whitespace-pre-wrap bg-[#FCF9F4] border border-[#E8DFD3] rounded-xl p-3.5 text-xs font-mono text-stone-800 max-h-72 overflow-y-auto"></pre>
+      <a id="whatsappSendLink" href="#" target="_blank" rel="noopener noreferrer" class="block w-full text-center py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">
+        Optional: Share on WhatsApp (<span id="receiptWaNumber">+91 9557085656</span>)
+      </a>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="copyOrderSummary()" class="py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold text-xs sm:text-sm cursor-pointer">Copy Summary</button>
+        <button type="button" onclick="startNewOrder()" class="py-2.5 rounded-xl brand-bg-primary text-amber-100 font-semibold text-xs sm:text-sm cursor-pointer">Start New Order</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff Printable KOT Modal -->
+  <div id="kotModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-[#E6DAC8] p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#EFE6D8] pb-2">
+        <h3 class="brand-heading text-lg font-bold text-[#3E0D18]">KOT / Guest Receipt</h3>
+        <button type="button" onclick="closeModal('kotModal')" class="w-8 h-8 rounded-lg bg-stone-100 font-bold cursor-pointer">&times;</button>
+      </div>
+      <div id="kotPrintArea" class="bg-[#FAF7F2] border border-dashed border-stone-400 rounded-xl p-4 font-mono text-xs whitespace-pre-wrap text-stone-900"></div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="printInvoiceDoc('kot')" class="flex-1 py-2.5 rounded-xl brand-bg-primary text-amber-100 font-bold text-xs cursor-pointer">Print KOT</button>
+        <button type="button" onclick="printInvoiceDoc('invoice')" class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs cursor-pointer">Guest Invoice</button>
+        <button type="button" onclick="closeModal('kotModal')" class="px-4 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-semibold text-xs cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guest Printable Invoice Modal -->
+  <div id="guestInvoiceModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-[#E6DAC8] p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#EFE6D8] pb-2">
+        <h3 class="brand-heading text-lg font-bold text-[#3E0D18]">Tax Invoice / Guest Receipt</h3>
+        <button type="button" onclick="closeModal('guestInvoiceModal')" class="w-8 h-8 rounded-lg bg-stone-100 font-bold cursor-pointer">&times;</button>
+      </div>
+      <div id="guestInvoicePrintArea" class="bg-white border border-[#E6DAC8] rounded-xl p-4 text-xs text-stone-900 space-y-3"></div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="window.print()" class="flex-1 py-2.5 rounded-xl brand-bg-primary text-amber-100 font-bold text-xs cursor-pointer">Print / Save PDF</button>
+        <button type="button" onclick="closeModal('guestInvoiceModal')" class="px-4 py-2.5 rounded-xl bg-stone-100 text-stone-800 font-semibold text-xs cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://kbxifzbaxwjkcbsacrnf.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_1tlnJN3YTe2ZlCmdVam9fA_cPGPX-dS';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let realtimeChannel = null;
+    const STORAGE_KEYS = {
+      branding: 'hpg_branding_v1',
+      payments: 'hpg_payments_v1',
+      settings: 'hpg_settings_v1',
+      menu: 'hpg_menu_v1',
+      orders: 'hpg_dashboard_orders_v1',
+      seenIds: 'hpg_seen_order_ids_v1'
+    };
+
+    const STATUS_LIST = ['New', 'Payment Verified', 'Preparing', 'Ready', 'Completed', 'Cancelled'];
+
+    const DEFAULT_BRANDING = {
+      hotelName: 'Hotel Paarth Grand',
+      tagline: 'Pure Vegetarian Dining, Take Away & Table Reservations',
+      heroTitle: 'Welcome to Hotel Paarth Grand',
+      announcement: 'Minimum preparation time is 20 minutes • Advance payment required to confirm orders & reservations',
+      phone: '+91 95570 85656',
+      googleReviewUrl: 'https://www.google.com/travel/search?q=hotel%20paarth%20grand%20haridwar&g2lbs=ALtlIY2Td5qcAdaq4V9qIzCMUIxnqjUWdtLFAwOJB6j9PF3QY2z6FJzVt3I97qvYT4Z_UrqiTTgg_3IsHw1IFHpru74F2NO4oztXdK6uqC89TEmcoe87HDGHK9ezGFdxK7WJ-SQedgYDh5CFJsuBBUZNG_rf639jNxrxvZ3HKQbNbFEHCwFUj2XhwMDZphAJTQD7f9iZ0a4iRNPj8O9EPhCFaMoLaX2JMj3T4xT3eKD7RSdOr_3eSa9kYwXwqtHvUQHP3Z4Kc2xt&hl=en-IN&gl=in&cs=1&ssta=1&ts=CAEaRwopEicyJTB4MzkwOTQ3ODQ1M2IyMGZjZDoweGM5OGQ0MDYwOTBhOWY3NzYSGhIUCgcI6g8QDBgeEgcI6g8QDBgfGAEyAhAA&qs=MhRDZ3NJOXU2bmhZbU0wTWJKQVJBQjgCQgkJdvepkGBAjck&ap=ugEHcmV2aWV3cw&ictx=111&ved=0CAAQ5JsGahcKEwioht60_PCYAxUAAAAAHQAAAAAQBg',
+      logoUrl: '',
+      logoWide: true,
+      showHeaderText: false,
+      bannerUrl: '',
+      bannerUrls: [],
+      primaryColor: '#09111e',
+      accentColor: '#84cc16',
+      fontFamily: "'Philosopher', Georgia, serif",
+      radius: '14px'
+    };
+
+    const DEFAULT_PAYMENTS = {
+      whatsapp: '919557085656',
+      upiId: 'paarthgrand@upi',
+      qrUrl: '',
+      advanceMode: 'full',
+      advanceValue: 100,
+      instructions: 'Scan the QR code or use the UPI ID / payment link below, then enter your reference ID or share your screenshot on WhatsApp.',
+      gateways: []
+    };
+
+    const DEFAULT_SETTINGS = {
+      takeAwayTiming: '10:00 AM – 11:00 PM',
+      restaurantTiming: '08:00 AM – 11:30 PM',
+      pauseTakeAway: false,
+      pauseRestaurant: false,
+      minPrepMins: 20,
+      gstPercent: 5,
+      gstNumber: '',
+      invoiceAddress: 'Haridwar, Uttarakhand, India',
+      adminPin: '1234',
+      staffPin: '1111',
+      webAppUrl: 'https://script.google.com/macros/s/AKfycbzpJOqxq4BE9SKGv788uglhiGaf0yuGzDM1ZF6bWi5j1rPXg2oECfL_DQDvNkZO0sEDZg/exec',
+      apiToken: '',
+      pollInterval: 15,
+      demoMode: false,
+      soundEnabled: true
+    };
+
+    const DEFAULT_MENU = [
+      { id: 'bev-1', category: 'Beverages', name: 'Tea', price: 50, variants: ['Plain', 'Masala', 'Lemon'], inStock: true, availableForTakeAway: false, availableForRestaurant: true },
+      { id: 'bev-2', category: 'Beverages', name: 'Coffee (Hot)', price: 75, inStock: true, availableForTakeAway: false, availableForRestaurant: true },
+      { id: 'bev-3', category: 'Beverages', name: 'Cold Coffee', price: 100, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bev-4', category: 'Beverages', name: 'Ice Tea', price: 75, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bev-5', category: 'Beverages', name: 'Hot Milk', price: 75, inStock: true, availableForTakeAway: false, availableForRestaurant: true },
+      { id: 'bev-6', category: 'Beverages', name: 'Chocolate Milk', price: 100, inStock: true, availableForTakeAway: false, availableForRestaurant: true },
+      { id: 'bev-7', category: 'Beverages', name: 'Banana Shake', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bev-8', category: 'Beverages', name: 'Chocolate Shake', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bev-9', category: 'Beverages', name: 'Fresh Lime Water / Soda', price: 65, variants: ['Water', 'Soda'], inStock: true, availableForTakeAway: false, availableForRestaurant: true },
+      { id: 'bev-10', category: 'Beverages', name: 'Lassi', price: 100, variants: ['Sweet', 'Salted'], inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bev-11', category: 'Beverages', name: 'Buttermilk', price: 50, inStock: true, availableForTakeAway: false, availableForRestaurant: true },
+      { id: 'bev-12', category: 'Beverages', name: 'Soft Drinks (Glass)', price: 50, inStock: true, availableForTakeAway: false, availableForRestaurant: true },
+      { id: 'bev-13', category: 'Beverages', name: 'Bottled Water', price: 30, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'qb-1', category: 'Quick Bites & Snacks', name: 'Classic Maggi', price: 100, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'qb-2', category: 'Quick Bites & Snacks', name: 'Masala Maggi', price: 100, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'qb-3', category: 'Quick Bites & Snacks', name: 'Cheese Maggi', price: 125, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'qb-4', category: 'Quick Bites & Snacks', name: 'Veg Spring Rolls', price: 230, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'qb-5', category: 'Quick Bites & Snacks', name: 'Crispy Corn', price: 250, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'qb-6', category: 'Quick Bites & Snacks', name: 'French Fries', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'qb-7', category: 'Quick Bites & Snacks', name: 'Garlic Bread', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'qb-8', category: 'Quick Bites & Snacks', name: 'Aloo Corn Tikki', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'qb-9', category: 'Quick Bites & Snacks', name: 'Bread Butter Toast', price: 100, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'qb-10', category: 'Quick Bites & Snacks', name: 'Cheese Garlic Toast', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'qb-11', category: 'Quick Bites & Snacks', name: 'Peanut Masala', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'qb-12', category: 'Quick Bites & Snacks', name: 'Roasted Papad (2 pcs)', price: 50, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'qb-13', category: 'Quick Bites & Snacks', name: 'Fried Papad (2 pcs)', price: 50, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'qb-14', category: 'Quick Bites & Snacks', name: 'Masala Papad (2 pcs)', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-1', category: 'Breakfast', name: 'Plain Paratha with Curd (2 pcs)', price: 100, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-2', category: 'Breakfast', name: 'Stuffed Paratha with Curd (2 pcs)', price: 150, variants: ['Aloo', 'Paneer'], inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-3', category: 'Breakfast', name: 'Veg Sandwich', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-4', category: 'Breakfast', name: 'Cheese Sandwich', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-5', category: 'Breakfast', name: 'Grilled Sandwich', price: 200, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-6', category: 'Breakfast', name: 'Poha', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-7', category: 'Breakfast', name: 'Poori Bhaji (4 pcs)', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-8', category: 'Breakfast', name: 'Chole Bhature (2 pcs)', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-9', category: 'Breakfast', name: 'Choice of Cereals with Milk', price: 150, variants: ['Cornflakes', 'Muesli', 'Choco Flakes'], inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-10', category: 'Breakfast', name: 'Plain Dosa', price: 100, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-11', category: 'Breakfast', name: 'Masala Dosa', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-12', category: 'Breakfast', name: 'Paneer Dosa', price: 180, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-13', category: 'Breakfast', name: 'Mix Uttapam', price: 140, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-14', category: 'Breakfast', name: 'Idli Sambar', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'bf-15', category: 'Breakfast', name: 'Upma', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'sp-1', category: 'Soup', name: 'Tomato Soup', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'sp-2', category: 'Soup', name: 'Hot & Sour Soup', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'sp-3', category: 'Soup', name: 'Manchow Soup', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'sp-4', category: 'Soup', name: 'Sweet Corn Soup', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'sp-5', category: 'Soup', name: 'Lemon Coriander Soup', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'sp-6', category: 'Soup', name: 'Veg Clear Soup', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'st-1', category: 'Starters', name: 'Mix Pakora', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'st-2', category: 'Starters', name: 'Paneer Pakora', price: 200, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'st-3', category: 'Starters', name: 'Malai Chaap', price: 250, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'st-4', category: 'Starters', name: 'Tandoori Chaap', price: 280, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'st-5', category: 'Starters', name: 'Pudina Chaap', price: 250, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'st-6', category: 'Starters', name: 'Achari Chaap', price: 250, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'st-7', category: 'Starters', name: 'Tandoori Mushroom Tikka', price: 180, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'st-8', category: 'Starters', name: 'Hara Bhara Kabab', price: 230, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'st-9', category: 'Starters', name: 'Paneer Tikka', price: 300, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'st-10', category: 'Starters', name: 'Paneer Malai Tikka', price: 320, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ch-1', category: 'Chinese', name: 'Veg Noodles', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ch-2', category: 'Chinese', name: 'Hakka Noodles', price: 160, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ch-3', category: 'Chinese', name: 'Schezwan Noodles', price: 180, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ch-4', category: 'Chinese', name: 'Chilli Paneer', priceMap: { Dry: 300, Gravy: 330 }, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ch-5', category: 'Chinese', name: 'Veg Manchurian', priceMap: { Dry: 270, Gravy: 290 }, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ch-6', category: 'Chinese', name: 'Honey Chili Potato', price: 250, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ch-7', category: 'Chinese', name: 'Chilli Mushroom', priceMap: { Dry: 180, Gravy: 200 }, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ch-8', category: 'Chinese', name: 'Fried Rice', price: 260, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ch-9', category: 'Chinese', name: 'American Chopsuey', price: 300, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'dl-1', category: 'Main Course — Dal & Lentils', name: 'Dal Tadka', price: 200, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'dl-2', category: 'Main Course — Dal & Lentils', name: 'Dal Makhani', price: 250, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'vg-1', category: 'Main Course — Vegetables', name: 'Mix Veg', price: 240, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'vg-2', category: 'Main Course — Vegetables', name: 'Punjabi Chole', price: 200, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'vg-3', category: 'Main Course — Vegetables', name: 'Jeera Aloo', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'vg-4', category: 'Main Course — Vegetables', name: 'Aloo Capsicum', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'vg-5', category: 'Main Course — Vegetables', name: 'Aloo Gobhi', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'vg-6', category: 'Main Course — Vegetables', name: 'Bhindi Masala', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'vg-7', category: 'Main Course — Vegetables', name: 'Seasonal Vegetable', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'vg-8', category: 'Main Course — Vegetables', name: 'Navratan Korma', price: 300, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'vg-9', category: 'Main Course — Vegetables', name: 'Matar Mushroom', price: 300, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'vg-10', category: 'Main Course — Vegetables', name: 'Malai Kofta', price: 350, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'pn-1', category: 'Main Course — Paneer Specialties', name: 'Paneer Butter Masala', price: 350, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'pn-2', category: 'Main Course — Paneer Specialties', name: 'Paneer Lababdar', price: 350, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'pn-3', category: 'Main Course — Paneer Specialties', name: 'Kadhai Paneer', price: 350, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'pn-4', category: 'Main Course — Paneer Specialties', name: 'Palak Paneer', price: 350, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'pn-5', category: 'Main Course — Paneer Specialties', name: 'Shahi Paneer', price: 350, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'pn-6', category: 'Main Course — Paneer Specialties', name: 'Paneer Hungama', price: 350, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'pn-7', category: 'Main Course — Paneer Specialties', name: 'Paneer Bhurji', price: 350, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'pn-8', category: 'Main Course — Paneer Specialties', name: 'Tawa Paneer', price: 350, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'pn-9', category: 'Main Course — Paneer Specialties', name: 'Matar Paneer', price: 350, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'rb-1', category: 'Rice & Biryani', name: 'Plain Rice', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'rb-2', category: 'Rice & Biryani', name: 'Jeera Rice', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'rb-3', category: 'Rice & Biryani', name: 'Veg Pulao', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'rb-4', category: 'Rice & Biryani', name: 'Mattar Pulao', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'rb-5', category: 'Rice & Biryani', name: 'Veg Biryani', price: 250, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'br-1', category: 'Breads', name: 'Tawa Roti', priceMap: { Plain: 30, Butter: 40 }, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'br-2', category: 'Breads', name: 'Tandoori Roti', priceMap: { Plain: 30, Butter: 40 }, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'br-3', category: 'Breads', name: 'Plain Naan', price: 40, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'br-4', category: 'Breads', name: 'Butter Naan', price: 50, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'br-5', category: 'Breads', name: 'Garlic Naan', price: 60, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'br-6', category: 'Breads', name: 'Laccha Paratha', price: 80, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'br-7', category: 'Breads', name: 'Stuffed Paratha', price: 80, variants: ['Tandoori', 'Tawa'], inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'br-8', category: 'Breads', name: 'Tandoori Stuffed Naan', price: 80, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'sr-1', category: 'Salads & Raita', name: 'Green Salad', price: 120, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'sr-2', category: 'Salads & Raita', name: 'Onion Salad', price: 100, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'sr-3', category: 'Salads & Raita', name: 'Russian Salad', price: 160, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'sr-4', category: 'Salads & Raita', name: 'Mix Raita', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'sr-5', category: 'Salads & Raita', name: 'Boondi Raita', price: 130, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'sr-6', category: 'Salads & Raita', name: 'Pineapple Raita', price: 175, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ds-1', category: 'Desserts', name: 'Gulab Jamun (2 pcs)', price: 100, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ds-2', category: 'Desserts', name: 'Rasgulla (2 pcs)', price: 100, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ds-3', category: 'Desserts', name: 'Chocolate Ice Cream (2 scoop)', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ds-4', category: 'Desserts', name: 'Vanilla Ice Cream (2 scoop)', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ds-5', category: 'Desserts', name: 'Butterscotch Ice Cream (2 scoop)', price: 150, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'ds-6', category: 'Desserts', name: 'Brownie with Ice Cream', price: 200, inStock: true, availableForTakeAway: true, availableForRestaurant: true },
+      { id: 'th-1', category: 'Thali', name: 'Deluxe Thali', desc: '2 Roti / 1 Dal / 1 Dry Veg / 1 Paneer / Salad / 1 Sweet / Rice', price: 300, inStock: true, availableForTakeAway: true, availableForRestaurant: true }
+    ];
+
+    const DEMO_ORDERS = [
+      {
+        orderId: 'HPG-849201',
+        timestamp: '2026-12-25 22:55',
+        orderType: 'Take Away',
+        name: 'Rohan Sharma',
+        phone: '9876543210',
+        schedule: 'Pickup 23:20',
+        itemsSummary: 'Paneer Butter Masala × 1, Butter Naan × 3, Jeera Rice × 1',
+        subtotal: 630,
+        gst: 31.5,
+        grandTotal: 661.5,
+        upiRef: 'UTR635910284112',
+        paymentVerified: false,
+        status: 'New'
+      },
+      {
+        orderId: 'HPG-849202',
+        timestamp: '2026-12-25 23:02',
+        orderType: 'Restaurant Reservation',
+        name: 'Ananya Verma',
+        phone: '9811122233',
+        schedule: '4 Guests • 23:30',
+        itemsSummary: 'Deluxe Thali × 2, Masala Dosa × 2, Cold Coffee × 2',
+        subtotal: 1100,
+        gst: 55,
+        grandTotal: 1155,
+        upiRef: 'UTR635911004821',
+        paymentVerified: true,
+        status: 'Preparing'
+      }
+    ];
+
+    function cloneDefault(val) {
+      return JSON.parse(JSON.stringify(val));
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return cloneDefault(fallback);
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(fallback)) {
+          return Array.isArray(parsed) && parsed.length ? parsed : cloneDefault(fallback);
+        }
+        return Object.assign(cloneDefault(fallback), parsed || {});
+      } catch {
+        return cloneDefault(fallback);
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {
+        showToast('Storage full; changes remain active for this session.');
+      }
+    }
+
+    // Helper: returns active list of hero banner URLs, falling back to legacy single bannerUrl
+    function getActiveBannerUrls() {
+      if (Array.isArray(branding.bannerUrls) && branding.bannerUrls.length) {
+        return branding.bannerUrls.filter((u) => typeof u === 'string' && u.trim().length > 0);
+      }
+      if (typeof branding.bannerUrl === 'string' && branding.bannerUrl.trim().length > 0) {
+        return [branding.bannerUrl.trim()];
+      }
+      return [];
+    }
+
+    function syncLegacyBannerUrl() {
+      const list = Array.isArray(branding.bannerUrls) ? branding.bannerUrls.filter(Boolean) : [];
+      branding.bannerUrls = list;
+      branding.bannerUrl = list[0] || '';
+    }
+
+    async function pushConfigToSheet(configKey, value) {
+      if (!sb) return;
+      try {
+        const { error } = await sb
+          .from('app_config')
+          .upsert({ key: configKey, value: value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+        if (error) console.error('Supabase config save error:', error.message);
+      } catch (err) {
+        console.error('Supabase config save failed:', err);
+      }
+    }
+
+    async function pullConfigFromSheet() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb.from('app_config').select('key, value');
+        if (error || !Array.isArray(data)) return;
+        const cfg = {};
+        data.forEach((row) => {
+          if (row && row.key) cfg[row.key] = row.value;
+        });
+
+        if (cfg.branding) {
+          branding = Object.assign(cloneDefault(DEFAULT_BRANDING), cfg.branding);
+          if ((!Array.isArray(branding.bannerUrls) || !branding.bannerUrls.length) && branding.bannerUrl) {
+            branding.bannerUrls = [branding.bannerUrl];
+          }
+          saveJSON(STORAGE_KEYS.branding, branding);
+        }
+        if (cfg.payments) {
+          payments = Object.assign(cloneDefault(DEFAULT_PAYMENTS), cfg.payments);
+          saveJSON(STORAGE_KEYS.payments, payments);
+        }
+        if (cfg.settings) {
+          settings = Object.assign(cloneDefault(DEFAULT_SETTINGS), cfg.settings);
+          saveJSON(STORAGE_KEYS.settings, settings);
+        }
+        if (Array.isArray(cfg.menu) && cfg.menu.length) {
+          menuItems = cfg.menu.map((i) => ({
+            ...i,
+            inStock: i.inStock !== false,
+            availableForTakeAway: i.availableForTakeAway !== false,
+            availableForRestaurant: i.availableForRestaurant !== false
+          }));
+          saveJSON(STORAGE_KEYS.menu, menuItems);
+        }
+
+        applyBranding();
+        updateOrderTypeUI();
+        if (staffUnlocked && activeStaffSection === 'menu') renderAdminMenu();
+        if (staffUnlocked && activeStaffSection === 'branding') renderAdminBannerGallery();
+      } catch (err) {
+        console.error('Supabase config load failed:', err);
+      }
+    }
+
+    let branding = loadJSON(STORAGE_KEYS.branding, DEFAULT_BRANDING);
+    if ((!Array.isArray(branding.bannerUrls) || !branding.bannerUrls.length) && branding.bannerUrl) {
+      branding.bannerUrls = [branding.bannerUrl];
+    }
+    let payments = loadJSON(STORAGE_KEYS.payments, DEFAULT_PAYMENTS);
+    let settings = loadJSON(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
+    let menuItems = loadJSON(STORAGE_KEYS.menu, DEFAULT_MENU).map((i) => ({
+      ...i,
+      inStock: i.inStock !== false,
+      availableForTakeAway: i.availableForTakeAway !== false,
+      availableForRestaurant: i.availableForRestaurant !== false
+    }));
+    let orders = loadJSON(STORAGE_KEYS.orders, DEMO_ORDERS);
+    let seenOrderIds = new Set(loadJSON(STORAGE_KEYS.seenIds, DEMO_ORDERS.map((o) => o.orderId)));
+
+    let staffRole = null; // 'staff' | 'admin' | null
+    let staffUnlocked = false;
+    let activeStaffSection = 'desk';
+    let orderType = 'Take Away';
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let adminMenuFilter = 'all';
+    let cart = new Map();
+    let lastOrderSummary = '';
+    let lastOrderRecord = null;
+    let activeInvoiceMode = 'invoice';
+    let pollTimer = null;
+    let audioCtx = null;
+    let toastTimer = null;
+
+    // Hero Carousel State
+    let heroSlideIndex = 0;
+    let heroAutoTimer = null;
+    let heroHoverPaused = false;
+
+    const fmtINR = (n) => `₹${Number(n || 0).toFixed(2)}`;
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function isAvailableInMode(item, mode) {
+      if (!item) return false;
+      return mode === 'Take Away' ? item.availableForTakeAway !== false : item.availableForRestaurant !== false;
+    }
+
+    // ---- Hero Banner Multi-Photo Carousel Logic ----
+    function stopHeroAutoplay() {
+      if (heroAutoTimer) {
+        clearInterval(heroAutoTimer);
+        heroAutoTimer = null;
+      }
+    }
+
+    function startHeroAutoplay() {
+      stopHeroAutoplay();
+      const urls = getActiveBannerUrls();
+      if (urls.length < 2 || heroHoverPaused) return;
+      heroAutoTimer = setInterval(() => {
+        goToHeroSlide(heroSlideIndex + 1, false);
+      }, 5000);
+    }
+
+    function renderHeroCarousel() {
+      const card = document.getElementById('heroBannerCard');
+      const slidesWrap = document.getElementById('heroBannerSlides');
+      const scrim = document.getElementById('heroBannerScrim');
+      const prevBtn = document.getElementById('heroPrevBtn');
+      const nextBtn = document.getElementById('heroNextBtn');
+      const dotsWrap = document.getElementById('heroDots');
+      if (!slidesWrap) return;
+
+      const urls = getActiveBannerUrls();
+      if (!urls.length) {
+        if (card) card.classList.remove('has-hero-photo');
+        slidesWrap.innerHTML = '';
+        if (scrim) scrim.classList.add('hidden');
+        if (prevBtn) prevBtn.classList.add('hidden');
+        if (nextBtn) nextBtn.classList.add('hidden');
+        if (dotsWrap) {
+          dotsWrap.innerHTML = '';
+          dotsWrap.classList.add('hidden');
+        }
+        stopHeroAutoplay();
+        heroSlideIndex = 0;
+        return;
+      }
+
+      if (card) card.classList.add('has-hero-photo');
+      if (heroSlideIndex >= urls.length) heroSlideIndex = 0;
+      if (heroSlideIndex < 0) heroSlideIndex = urls.length - 1;
+
+      slidesWrap.innerHTML = urls
+        .map((url, idx) => {
+          const safeUrl = url.replace(/"/g, '&quot;');
+          const active = idx === heroSlideIndex;
+          return `<img src="${safeUrl}" alt="Hotel Paarth Grand Banner ${idx + 1}" class="hero-slide-img absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${active ? 'opacity-85' : 'opacity-0'}" />`;
+        })
+        .join('');
+
+      if (scrim) scrim.classList.remove('hidden');
+
+      const multi = urls.length > 1;
+      if (prevBtn) prevBtn.classList.toggle('hidden', !multi);
+      if (nextBtn) nextBtn.classList.toggle('hidden', !multi);
+      if (dotsWrap) {
+        dotsWrap.classList.toggle('hidden', !multi);
+        dotsWrap.innerHTML = multi
+          ? urls
+              .map(
+                (_, idx) =>
+                  `<button type="button" aria-label="Go to photo ${idx + 1}" onclick="goToHeroSlide(${idx}, true)" class="hero-dot ${idx === heroSlideIndex ? 'active' : ''}"></button>`
+              )
+              .join('')
+          : '';
+      }
+
+      startHeroAutoplay();
+    }
+
+    function goToHeroSlide(index, resetTimer = true) {
+      const urls = getActiveBannerUrls();
+      if (!urls.length) return;
+      heroSlideIndex = ((index % urls.length) + urls.length) % urls.length;
+
+      const imgs = document.querySelectorAll('#heroBannerSlides .hero-slide-img');
+      imgs.forEach((img, idx) => {
+        if (idx === heroSlideIndex) {
+          img.classList.remove('opacity-0');
+          img.classList.add('opacity-85');
+        } else {
+          img.classList.remove('opacity-85');
+          img.classList.add('opacity-0');
+        }
+      });
+
+      const dots = document.querySelectorAll('#heroDots .hero-dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('active', idx === heroSlideIndex);
+      });
+
+      if (resetTimer) startHeroAutoplay();
+    }
+
+    function prevHeroSlide() {
+      goToHeroSlide(heroSlideIndex - 1, true);
+    }
+
+    function nextHeroSlide() {
+      goToHeroSlide(heroSlideIndex + 1, true);
+    }
+
+    // Pause hero slideshow on mouse hover
+    (function bindHeroHoverPause() {
+      const card = document.getElementById('heroBannerCard');
+      if (!card) return;
+      card.addEventListener('mouseenter', () => {
+        heroHoverPaused = true;
+        stopHeroAutoplay();
+      });
+      card.addEventListener('mouseleave', () => {
+        heroHoverPaused = false;
+        startHeroAutoplay();
+      });
+    })();
+
+    function applyBranding() {
+      const root = document.documentElement.style;
+      root.setProperty('--brand-primary', branding.primaryColor || DEFAULT_BRANDING.primaryColor);
+      root.setProperty('--brand-accent', branding.accentColor || DEFAULT_BRANDING.accentColor);
+      root.setProperty('--brand-radius', branding.radius || DEFAULT_BRANDING.radius);
+      const effectiveFont = (!branding.fontFamily || branding.fontFamily.includes('Inter')) ? "'Philosopher', Georgia, serif" : branding.fontFamily;
+      root.setProperty('--brand-font', effectiveFont);
+
+      document.getElementById('hotelNameDisplay').textContent = branding.hotelName || DEFAULT_BRANDING.hotelName;
+      document.getElementById('hotelTaglineDisplay').textContent = branding.tagline || DEFAULT_BRANDING.tagline;
+      const titleBlock = document.getElementById('headerTitleBlock');
+      if (titleBlock) {
+        titleBlock.classList.toggle('hidden', branding.showHeaderText === false);
+      }
+      document.getElementById('heroTitleDisplay').textContent = branding.heroTitle || DEFAULT_BRANDING.heroTitle;
+      document.getElementById('announcementText').textContent = branding.announcement || DEFAULT_BRANDING.announcement;
+
+      const phoneEl = document.getElementById('headerPhoneLink');
+      const phoneText = document.getElementById('headerPhoneDisplay');
+      if (phoneEl && phoneText) {
+        const rawPhone = (branding.phone || '').trim();
+        if (rawPhone) {
+          phoneText.textContent = rawPhone;
+          phoneEl.href = `tel:${rawPhone.replace(/[^+\d]/g, '')}`;
+          phoneEl.classList.remove('hidden');
+        } else {
+          phoneEl.classList.add('hidden');
+        }
+      }
+
+      const reviewEl = document.getElementById('headerReviewLink');
+      if (reviewEl) {
+        const reviewUrl = (branding.googleReviewUrl || '').trim();
+        if (reviewUrl) {
+          reviewEl.href = reviewUrl;
+          reviewEl.classList.remove('hidden');
+        } else {
+          reviewEl.classList.add('hidden');
+        }
+      }
+
+      const logoImg = document.getElementById('headerLogoImg');
+      const logoFallback = document.getElementById('headerLogoFallback');
+      const logoBox = document.getElementById('headerLogoBox');
+      if (branding.logoUrl) {
+        logoImg.src = branding.logoUrl;
+        logoImg.classList.remove('hidden');
+        logoFallback.classList.add('hidden');
+        if (logoBox) {
+          logoBox.className = branding.logoWide !== false
+            ? 'h-9 sm:h-12 max-w-[160px] sm:max-w-[260px] px-2 sm:px-3 py-1 rounded-xl bg-white border border-amber-300/60 flex items-center justify-center overflow-hidden shrink-0 transition-all shadow-sm'
+            : 'w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-amber-100/10 border border-amber-300/40 flex items-center justify-center overflow-hidden shrink-0 transition-all';
+        }
+      } else {
+        logoImg.classList.add('hidden');
+        logoFallback.classList.remove('hidden');
+        if (logoBox) {
+          logoBox.className = 'w-11 h-11 rounded-xl bg-amber-100/10 border border-amber-300/40 flex items-center justify-center overflow-hidden shrink-0 transition-all';
+        }
+      }
+
+      renderHeroCarousel();
+
+      document.getElementById('prepTimeBadge').textContent = `Min. ${settings.minPrepMins} mins prep`;
+      document.getElementById('gstBadge').textContent = `${settings.gstPercent}% GST`;
+      document.getElementById('heroTakeAwayTiming').textContent = settings.takeAwayTiming;
+      document.getElementById('heroRestaurantTiming').textContent = settings.restaurantTiming;
+    }
+
+    function getCategories() {
+      const set = new Set(menuItems.filter((i) => isAvailableInMode(i, orderType)).map((i) => i.category));
+      return ['All', ...Array.from(set)];
+    }
+
+    function updateOrderTypeUI() {
+      const isTakeAway = orderType === 'Take Away';
+      const btnTA = document.getElementById('btnTakeAway');
+      const btnRes = document.getElementById('btnRestaurant');
+
+      btnTA.className = `py-2.5 px-3 rounded-full text-sm font-bold border transition cursor-pointer ${
+        isTakeAway ? 'cat-btn-active' : 'mode-btn-inactive'
+      }`;
+      btnRes.className = `py-2.5 px-3 rounded-full text-sm font-bold border transition cursor-pointer ${
+        !isTakeAway ? 'cat-btn-active' : 'mode-btn-inactive'
+      }`;
+
+      document.getElementById('sidebarOrderType').textContent = orderType;
+      document.getElementById('checkoutModeSubtitle').textContent = orderType;
+      document.getElementById('guestsField').classList.toggle('hidden', isTakeAway);
+      document.getElementById('custTimeLabel').textContent = isTakeAway
+        ? `Pickup Time * (min. ${settings.minPrepMins} mins)`
+        : 'Reservation Time *';
+
+      const paused = isTakeAway ? settings.pauseTakeAway : settings.pauseRestaurant;
+      document.getElementById('servicePausedNotice').classList.toggle('hidden', !paused);
+
+      const callNotice = document.getElementById('reservationCallNotice');
+      const callLink = document.getElementById('reservationCallLink');
+      const callNum = document.getElementById('reservationCallNumber');
+      if (callNotice && callLink && callNum) {
+        const phoneStr = (branding.phone || '').trim() || '+91 95570 85656';
+        callNum.textContent = phoneStr;
+        callLink.href = `tel:${phoneStr.replace(/[^+\d]/g, '')}`;
+        callNotice.classList.toggle('hidden', isTakeAway);
+      }
+
+      document.getElementById('menuModeNoteText').textContent = isTakeAway
+        ? 'Showing Take Away menu • Some beverages are Dine-In only'
+        : 'Showing Dine-In / Restaurant menu • All dine-in beverages & dishes available';
+
+      renderCategoryTabs();
+      renderMenu();
+      renderCart();
+    }
+
+    function setOrderType(nextType) {
+      if (orderType === nextType) return;
+      orderType = nextType;
+
+      const removed = [];
+      for (const [key, entry] of cart.entries()) {
+        const baseId = key.split('::')[0];
+        const item = menuItems.find((i) => i.id === baseId);
+        if (!item || !isAvailableInMode(item, orderType)) {
+          removed.push(entry.label);
+          cart.delete(key);
+        }
+      }
+
+      const banner = document.getElementById('modeSwitchBanner');
+      if (removed.length > 0) {
+        document.getElementById('modeSwitchBannerText').innerHTML =
+          `<strong>Removed for ${orderType}:</strong> ${removed.join(', ')}. Cart totals updated.`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      if (activeCategory !== 'All' && !getCategories().includes(activeCategory)) {
+        activeCategory = 'All';
+      }
+      updateOrderTypeUI();
+    }
+
+    function dismissModeBanner() {
+      document.getElementById('modeSwitchBanner').classList.add('hidden');
+    }
+
+    function renderCategoryTabs() {
+      const el = document.getElementById('categoryTabs');
+      el.innerHTML = getCategories()
+        .map((cat) => {
+          const active = cat === activeCategory;
+          const safe = cat.replace(/'/g, "\\'");
+          return `<button type="button" onclick="selectCategory('${safe}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+            active ? 'cat-btn-active' : 'cat-btn-inactive'
+          }">${cat}</button>`;
+        })
+        .join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategoryTabs();
+      renderMenu();
+    }
+
+    function handleSearch(val) {
+      searchQuery = String(val || '').trim().toLowerCase();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const container = document.getElementById('menuContainer');
+      const filtered = menuItems.filter((item) => {
+        if (!isAvailableInMode(item, orderType)) return false;
+        if (activeCategory !== 'All' && item.category !== activeCategory) return false;
+        if (!searchQuery) return true;
+        return (
+          item.name.toLowerCase().includes(searchQuery) ||
+          item.category.toLowerCase().includes(searchQuery) ||
+          (item.desc && item.desc.toLowerCase().includes(searchQuery))
+        );
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="bg-white border border-[#E8DFD3] rounded-2xl p-8 text-center text-sm text-stone-500">No items match your current filter.</div>`;
+        return;
+      }
+
+      const grouped = new Map();
+      for (const item of filtered) {
+        if (!grouped.has(item.category)) grouped.set(item.category, []);
+        grouped.get(item.category).push(item);
+      }
+
+      let html = '';
+      for (const [category, items] of grouped.entries()) {
+        html += `<section class="space-y-3">
+          <h3 class="brand-heading text-lg font-bold brand-text-primary border-b-2 brand-border-accent pb-1">${category}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">`;
+
+        for (const item of items) {
+          let variantHtml = '';
+          let initialPrice = item.price || 0;
+
+          if (item.priceMap && typeof item.priceMap === 'object') {
+            const keys = Object.keys(item.priceMap);
+            initialPrice = item.priceMap[keys[0]];
+            variantHtml = `<select data-variant-for="${item.id}" onchange="syncVariantPrice('${item.id}')" class="w-full px-2.5 py-1.5 rounded-lg border border-[#E5DCCD] bg-[#FCF9F4] text-xs font-medium">
+              ${keys.map((k) => `<option value="${k}" data-price="${item.priceMap[k]}">${k} — ₹${item.priceMap[k]}</option>`).join('')}
+            </select>`;
+          } else if (Array.isArray(item.variants) && item.variants.length) {
+            variantHtml = `<select data-variant-for="${item.id}" class="w-full px-2.5 py-1.5 rounded-lg border border-[#E5DCCD] bg-[#FCF9F4] text-xs font-medium">
+              ${item.variants.map((v) => `<option value="${v}" data-price="${item.price}">${v}</option>`).join('')}
+            </select>`;
+          }
+
+          const outOfStock = item.inStock === false;
+          const qtyInCart = getBaseItemQty(item.id);
+          html += `
+            <div class="dish-card flex flex-col justify-between gap-3 ${outOfStock ? 'opacity-60' : ''} ${qtyInCart > 0 ? 'in-cart' : ''}">
+              <div class="dish-card-info" role="button" tabindex="0" onclick="openDishModal('${item.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDishModal('${item.id}');}">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="veg-icon" title="Pure Vegetarian"></span>
+                  ${qtyInCart > 0 ? `<span class="tag-cart">${qtyInCart} in cart</span>` : ''}
+                  ${outOfStock ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700 shrink-0">Out of Stock</span>' : ''}
+                </div>
+                <div class="dish-name-text">${item.name}</div>
+                ${item.desc ? `<p class="dish-desc-text mt-1">${item.desc}</p>` : `<p class="dish-desc-text mt-1">Prepared fresh to order from our pure veg kitchen.</p>`}
+              </div>
+              ${variantHtml}
+              <div class="flex items-center justify-between pt-1 gap-2">
+                <span id="price-${item.id}" class="dish-price-text">₹${initialPrice}</span>
+                <div class="qty-box">
+                  <button type="button" class="qty-btn minus-btn ${qtyInCart <= 0 ? 'is-zero' : ''}" ${qtyInCart <= 0 ? 'disabled' : ''} onclick="decrementBaseItem('${item.id}')" aria-label="Decrease quantity">&minus;</button>
+                  <span class="qty-val">${qtyInCart}</span>
+                  <button type="button" class="qty-btn plus-btn" ${outOfStock ? 'disabled' : ''} onclick="addToCart('${item.id}')" aria-label="Add dish">+</button>
+                </div>
+              </div>
+            </div>`;
+        }
+        html += `</div></section>`;
+      }
+      container.innerHTML = html;
+      attachCardSpotlights();
+    }
+
+    function syncVariantPrice(itemId) {
+      const sel = document.querySelector(`select[data-variant-for="${itemId}"]`);
+      const priceEl = document.getElementById(`price-${itemId}`);
+      if (sel && priceEl && sel.selectedOptions[0]) {
+        priceEl.textContent = `₹${sel.selectedOptions[0].dataset.price}`;
+      }
+    }
+
+    function addToCart(itemId) {
+      const item = menuItems.find((i) => i.id === itemId);
+      if (!item || item.inStock === false || !isAvailableInMode(item, orderType)) return;
+      const sel = document.querySelector(`select[data-variant-for="${itemId}"]`);
+      const variant = sel ? sel.value : '';
+      const price = sel && sel.selectedOptions[0] ? Number(sel.selectedOptions[0].dataset.price) : Number(item.price || 0);
+      const key = variant ? `${item.id}::${variant}` : item.id;
+      const label = variant ? `${item.name} (${variant})` : item.name;
+      if (cart.has(key)) cart.get(key).qty += 1;
+      else cart.set(key, { key, label, price, qty: 1 });
+      renderMenu();
+      renderCart();
+      showToast(`Added ${label}`);
+    }
+
+    function changeQty(key, delta) {
+      const entry = cart.get(key);
+      if (!entry) return;
+      const next = entry.qty + delta;
+      if (next <= 0) cart.delete(key);
+      else entry.qty = next;
+      renderMenu();
+      renderCart();
+    }
+
+    function computeTotals() {
+      let subtotal = 0;
+      let count = 0;
+      for (const e of cart.values()) {
+        subtotal += e.price * e.qty;
+        count += e.qty;
+      }
+      const gst = subtotal * (Number(settings.gstPercent || 0) / 100);
+      const grandTotal = subtotal + gst;
+      let advancePayable = grandTotal;
+      if (payments.advanceMode === 'percent') advancePayable = grandTotal * (Number(payments.advanceValue || 0) / 100);
+      else if (payments.advanceMode === 'fixed') advancePayable = Math.min(grandTotal, Number(payments.advanceValue || 0));
+      return { subtotal, gst, grandTotal, advancePayable, count };
+    }
+
+    function renderCart() {
+      const totals = computeTotals();
+      const rowsHtml =
+        cart.size === 0
+          ? `<p class="text-xs text-stone-400 text-center py-6">Your cart is empty. Select dishes from the menu.</p>`
+          : Array.from(cart.values())
+              .map(
+                (e) => `<div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <div class="font-bold text-stone-800 truncate">${e.label}</div>
+                    <div class="text-stone-500">₹${e.price} × ${e.qty} = ₹${(e.price * e.qty).toFixed(2)}</div>
+                  </div>
+                  <div class="qty-box" style="padding:2px 3px 4px;gap:4px;">
+                    <button type="button" class="qty-btn minus-btn" style="width:24px;height:24px;font-size:14px;" onclick="changeQty('${e.key.replace(/'/g, "\\'")}', -1)">&minus;</button>
+                    <span class="qty-val" style="min-width:15px;font-size:13px;">${e.qty}</span>
+                    <button type="button" class="qty-btn plus-btn" style="width:24px;height:24px;font-size:14px;" onclick="changeQty('${e.key.replace(/'/g, "\\'")}', 1)">+</button>
+                  </div>
+                </div>`
+              )
+              .join('');
+
+      const totalsHtml = `
+        <div class="flex justify-between text-stone-600"><span>Subtotal</span><span>${fmtINR(totals.subtotal)}</span></div>
+        <div class="flex justify-between text-stone-600"><span>GST (${settings.gstPercent}%)</span><span>${fmtINR(totals.gst)}</span></div>
+        <div class="flex justify-between font-extrabold text-base brand-text-primary pt-1.5 border-t border-[#E8DFD3]"><span>Grand Total</span><span>${fmtINR(totals.grandTotal)}</span></div>
+      `;
+
+      document.getElementById('desktopCartItems').innerHTML = rowsHtml;
+      document.getElementById('desktopTotals').innerHTML = totalsHtml;
+      document.getElementById('desktopCheckoutBtn').disabled = totals.count === 0;
+      document.getElementById('checkoutCartPreview').innerHTML = rowsHtml;
+      document.getElementById('checkoutTotals').innerHTML = totalsHtml;
+
+      const mobileBar = document.getElementById('mobileCartBar');
+      document.getElementById('mobileCartCount').textContent = `${totals.count} item${totals.count === 1 ? '' : 's'}`;
+      document.getElementById('mobileCartTotal').textContent = fmtINR(totals.grandTotal);
+      mobileBar.classList.toggle('hidden', totals.count === 0 || staffUnlocked);
+    }
+
+    function openCheckoutModal() {
+      if (cart.size === 0) return;
+      const paused = orderType === 'Take Away' ? settings.pauseTakeAway : settings.pauseRestaurant;
+      if (paused) {
+        showToast(`${orderType} is currently paused.`);
+        return;
+      }
+
+      const totals = computeTotals();
+      document.getElementById('advanceAmountText').textContent = `Payable Advance: ${fmtINR(totals.advancePayable)}`;
+      document.getElementById('paymentInstructionsText').textContent = payments.instructions || DEFAULT_PAYMENTS.instructions;
+
+      const upiRow = document.getElementById('upiCopyRow');
+      if (payments.upiId) {
+        document.getElementById('upiIdDisplay').textContent = payments.upiId;
+        upiRow.classList.remove('hidden');
+        upiRow.classList.add('inline-flex');
+      } else {
+        upiRow.classList.add('hidden');
+        upiRow.classList.remove('inline-flex');
+      }
+
+      const qrWrap = document.getElementById('checkoutQrWrap');
+      if (payments.qrUrl) {
+        document.getElementById('checkoutQrImg').src = payments.qrUrl;
+        qrWrap.classList.remove('hidden');
+      } else {
+        qrWrap.classList.add('hidden');
+      }
+
+      const gateways = Array.isArray(payments.gateways) ? payments.gateways : [];
+      document.getElementById('paymentGatewaysList').innerHTML = gateways
+        .map((g) => `<a href="${g.url}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-amber-900 text-amber-100 text-xs font-bold">${g.label} ↗</a>`)
+        .join('');
+
+      openModal('checkoutModal');
+    }
+
+    function copyText(text, msg) {
+      if (!text) return;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg || 'Copied!');
+      } catch {
+        showToast('Copy failed.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyUpiId() {
+      copyText(payments.upiId || '', 'UPI ID copied!');
+    }
+
+    async function handleCheckoutSubmit(e) {
+      e.preventDefault();
+      if (cart.size === 0) return;
+
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const time = document.getElementById('custTime').value;
+      const guests = Number(document.getElementById('custGuests').value || 0);
+      const notes = document.getElementById('custNotes').value.trim();
+      const upiRef = document.getElementById('upiRef').value.trim() || 'Pending/Screenshot';
+      const totals = computeTotals();
+      const orderId = 'HPG-' + Math.floor(100000 + Math.random() * 900000);
+      const schedule = orderType === 'Restaurant Reservation' ? `${guests} Guests • ${time}` : `Pickup ${time}`;
+
+      const itemsArr = Array.from(cart.values());
+      const itemsSummary = itemsArr.map((x) => `${x.label} × ${x.qty}`).join(', ');
+      const itemLines = itemsArr.map((x, i) => `${i + 1}. ${x.label} × ${x.qty} = ₹${(x.price * x.qty).toFixed(2)}`);
+
+      const summary = [
+        `*${branding.hotelName.toUpperCase()} — NEW ORDER*`,
+        `Order ID: ${orderId}`,
+        `Mode: ${orderType}`,
+        `Name: ${name}`,
+        `Phone: ${phone}`,
+        `Schedule: ${schedule}`,
+        notes ? `Notes: ${notes}` : null,
+        '',
+        '*Items:*',
+        ...itemLines,
+        '',
+        `Subtotal: ${fmtINR(totals.subtotal)}`,
+        `GST (${settings.gstPercent}%): ${fmtINR(totals.gst)}`,
+        `*Grand Total: ${fmtINR(totals.grandTotal)}*`,
+        `Advance Required: ${fmtINR(totals.advancePayable)}`,
+        `UPI / Ref ID: ${upiRef}`
+      ].filter(Boolean).join('\n');
+
+      lastOrderSummary = summary;
+      const newRecord = {
+        orderId,
+        timestamp: new Date().toLocaleString(),
+        orderType,
+        name,
+        phone,
+        schedule,
+        guests,
+        items: itemsArr,
+        itemsSummary,
+        subtotal: totals.subtotal,
+        gst: totals.gst,
+        grandTotal: totals.grandTotal,
+        upiRef,
+        paymentVerified: false,
+        status: 'New',
+        notes
+      };
+      lastOrderRecord = newRecord;
+      orders = [newRecord, ...orders];
+      seenOrderIds.add(orderId);
+      saveJSON(STORAGE_KEYS.orders, orders);
+      saveJSON(STORAGE_KEYS.seenIds, Array.from(seenOrderIds));
+
+      const statusBanner = document.getElementById('sheetSubmitStatus');
+      if (sb) {
+        try {
+          const { error } = await sb.from('orders').insert([{
+            order_id: newRecord.orderId,
+            timestamp: newRecord.timestamp,
+            order_type: newRecord.orderType,
+            name: newRecord.name,
+            phone: newRecord.phone,
+            schedule: newRecord.schedule,
+            guests: newRecord.guests || 0,
+            items: newRecord.items || [],
+            items_summary: newRecord.itemsSummary,
+            subtotal: newRecord.subtotal,
+            gst: newRecord.gst,
+            grand_total: newRecord.grandTotal,
+            upi_ref: newRecord.upiRef,
+            payment_verified: newRecord.paymentVerified,
+            status: newRecord.status,
+            notes: newRecord.notes || ''
+          }]);
+          if (error) throw error;
+          statusBanner.textContent = 'Order sent to Hotel Paarth Grand live order desk. You can also copy or share on WhatsApp below.';
+        } catch (err) {
+          console.error('Supabase order insert failed:', err);
+          statusBanner.textContent = 'Saved locally; live database sync failed. Please share via WhatsApp or copy below.';
+        }
+      } else {
+        statusBanner.textContent = 'Order recorded in local desk queue.';
+      }
+
+      const waDigits = (payments.whatsapp || DEFAULT_PAYMENTS.whatsapp).replace(/\D/g, '') || '919557085656';
+      document.getElementById('receiptSummary').textContent = summary;
+      document.getElementById('receiptWaNumber').textContent = `+${waDigits}`;
+      document.getElementById('whatsappSendLink').href = `https://wa.me/${waDigits}?text=${encodeURIComponent(summary)}`;
+
+      const invBtn = document.getElementById('openGuestInvoiceBtn');
+      if (!invBtn) {
+        const actionsGrid = document.querySelector('#receiptModal .grid.grid-cols-2');
+        if (actionsGrid) {
+          const btn = document.createElement('button');
+          btn.id = 'openGuestInvoiceBtn';
+          btn.type = 'button';
+          btn.onclick = () => openGuestInvoiceModal(lastOrderRecord);
+          btn.className = 'col-span-2 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm cursor-pointer';
+          btn.textContent = 'View / Print GST Guest Invoice';
+          actionsGrid.parentNode.insertBefore(btn, actionsGrid);
+        }
+      }
+
+      closeModal('checkoutModal');
+      openModal('receiptModal');
+      if (staffUnlocked) {
+        renderKPIs();
+        renderOrders();
+      }
+    }
+
+    function copyOrderSummary() {
+      copyText(lastOrderSummary || document.getElementById('receiptSummary').textContent, 'Order summary copied!');
+    }
+
+    function startNewOrder() {
+      cart.clear();
+      document.getElementById('checkoutForm').reset();
+      closeModal('receiptModal');
+      renderCart();
+      showToast('Ready for a new order.');
+    }
+
+    // Staff Portal Lock & Role Navigation
+    function openStaffPinModal() {
+      document.getElementById('staffPinInput').value = '';
+      document.getElementById('staffPinError').classList.add('hidden');
+      openModal('staffPinModal');
+    }
+
+    function applyRoleNavigation() {
+      const isAdmin = staffRole === 'admin';
+      const badge = document.getElementById('staffRoleBadge');
+      if (badge) {
+        if (staffRole) {
+          badge.textContent = isAdmin ? 'ADMIN' : 'STAFF (DESK ONLY)';
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      ['staffNavBranding', 'staffNavPayments', 'staffNavSettings', 'staffNavMenu'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !isAdmin);
+      });
+    }
+
+    function verifyStaffPin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('staffPinInput').value.trim();
+      const adminPin = String(settings.adminPin || DEFAULT_SETTINGS.adminPin);
+      const staffPin = String(settings.staffPin || DEFAULT_SETTINGS.staffPin);
+
+      let matchedRole = null;
+      if (pin === adminPin) matchedRole = 'admin';
+      else if (pin === staffPin) matchedRole = 'staff';
+
+      if (matchedRole) {
+        staffRole = matchedRole;
+        staffUnlocked = true;
+        closeModal('staffPinModal');
+        document.getElementById('guestView').classList.add('hidden');
+        document.getElementById('mobileCartBar').classList.add('hidden');
+        document.getElementById('staffPortal').classList.remove('hidden');
+        const guestPortalBtn = document.getElementById('guestPortalBtn');
+        if (guestPortalBtn) guestPortalBtn.classList.add('hidden');
+        document.getElementById('lockStaffBtn').classList.remove('hidden');
+        applyRoleNavigation();
+        populateStaffForms();
+        switchStaffSection('desk');
+        updateStaffModePill();
+        renderKPIs();
+        renderOrders();
+        startPolling();
+        showToast(matchedRole === 'admin' ? 'Admin Portal unlocked.' : 'Staff Order Desk unlocked.');
+      } else {
+        document.getElementById('staffPinError').classList.remove('hidden');
+      }
+    }
+
+    function lockStaffPortal() {
+      staffRole = null;
+      staffUnlocked = false;
+      stopPolling();
+      applyRoleNavigation();
+      document.getElementById('staffPortal').classList.add('hidden');
+      document.getElementById('lockStaffBtn').classList.add('hidden');
+      document.getElementById('guestView').classList.remove('hidden');
+      renderCart();
+      showToast('Locked. Guest view active.');
+    }
+
+    function switchStaffSection(sec) {
+      if (sec !== 'desk' && staffRole !== 'admin') {
+        showToast('Admin PIN required for Admin Panel.');
+        sec = 'desk';
+      }
+      activeStaffSection = sec;
+      const map = {
+        desk: ['staffNavDesk', 'staffSectionDesk'],
+        branding: ['staffNavBranding', 'staffSectionBranding'],
+        payments: ['staffNavPayments', 'staffSectionPayments'],
+        settings: ['staffNavSettings', 'staffSectionSettings'],
+        menu: ['staffNavMenu', 'staffSectionMenu']
+      };
+      for (const [k, [btnId, panelId]] of Object.entries(map)) {
+        const btn = document.getElementById(btnId);
+        const panel = document.getElementById(panelId);
+        const active = k === sec;
+        if (btn) {
+          btn.className = `px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+            active ? 'brand-bg-primary text-amber-100' : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+          }`;
+        }
+        if (panel) panel.classList.toggle('hidden', !active);
+      }
+      if (sec === 'desk') {
+        renderKPIs();
+        renderOrders();
+      } else if (sec === 'branding') {
+        renderAdminBannerGallery();
+      } else if (sec === 'menu') {
+        renderAdminMenu();
+      } else if (sec === 'payments') {
+        renderAdminGateways();
+      }
+    }
+
+    function updateStaffModePill() {
+      const pill = document.getElementById('staffModePill');
+      if (settings.demoMode || !sb) {
+        pill.textContent = 'Demo Mode';
+        pill.className = 'px-2.5 py-1 rounded-full font-bold bg-amber-100 text-amber-900';
+      } else {
+        pill.textContent = 'Live Supabase';
+        pill.className = 'px-2.5 py-1 rounded-full font-bold bg-emerald-100 text-emerald-900';
+      }
+    }
+
+    // Chime, Desktop Notifications & Polling
+    function playChime() {
+      if (!settings.soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [659.25, 880].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.48);
+        });
+      } catch {}
+    }
+
+    async function requestDesktopNotifications() {
+      if (!('Notification' in window)) {
+        showToast('Notifications unsupported in this browser.');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      playChime();
+      showToast(`Alerts permission: ${perm}`);
+    }
+
+    function notifyNewOrders(list) {
+      if (!list.length) return;
+      playChime();
+      const first = list[0];
+      const alertBanner = document.getElementById('newOrderAlertBanner');
+      const alertText = document.getElementById('newOrderAlertText');
+      if (alertBanner && alertText) {
+        alertText.textContent = `New Order Alert: ${first.orderId} (${first.orderType}) from ${first.name} — ${fmtINR(first.grandTotal)}`;
+        alertBanner.classList.remove('hidden');
+      }
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(`New Order: ${first.orderId}`, {
+          body: `${first.orderType} • ${first.name} • ${fmtINR(first.grandTotal)}`
+        });
+      }
+      showToast(`${list.length} new order received!`);
+    }
+
+    function dismissNewOrderAlert() {
+      const banner = document.getElementById('newOrderAlertBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function stopPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = null;
+      if (realtimeChannel && sb) {
+        sb.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+    }
+
+    function startPolling() {
+      stopPolling();
+      pollOrders(false);
+      if (sb && !settings.demoMode) {
+        realtimeChannel = sb
+          .channel('hpg-orders-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
+            pollOrders(false);
+          })
+          .subscribe();
+      }
+      const ms = Math.max(10, Number(settings.pollInterval || 15)) * 1000;
+      pollTimer = setInterval(() => pollOrders(false), ms);
+    }
+
+    async function pollOrders(isManual = false) {
+      const statusEl = document.getElementById('staffSyncStatus');
+      if (settings.demoMode || !sb) {
+        if (statusEl) statusEl.textContent = `Demo • ${new Date().toLocaleTimeString()}`;
+        renderKPIs();
+        renderOrders();
+        return;
+      }
+
+      try {
+        if (statusEl) statusEl.textContent = 'Syncing...';
+        const { data, error } = await sb
+          .from('orders')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+
+        const list = (Array.isArray(data) ? data : []).map((row) => ({
+          orderId: row.order_id,
+          timestamp: row.timestamp || '',
+          orderType: row.order_type || 'Take Away',
+          name: row.name || '',
+          phone: row.phone || '',
+          schedule: row.schedule || '',
+          guests: Number(row.guests || 0),
+          items: Array.isArray(row.items) ? row.items : [],
+          itemsSummary: row.items_summary || '',
+          subtotal: Number(row.subtotal || 0),
+          gst: Number(row.gst || 0),
+          grandTotal: Number(row.grand_total || 0),
+          upiRef: row.upi_ref || '',
+          paymentVerified: Boolean(row.payment_verified),
+          status: STATUS_LIST.includes(row.status) ? row.status : 'New',
+          notes: row.notes || ''
+        }));
+
+        const newlyArrived = [];
+        list.forEach((o) => {
+          if (o && o.orderId && !seenOrderIds.has(o.orderId)) {
+            seenOrderIds.add(o.orderId);
+            newlyArrived.push(o);
+          }
+        });
+
+        orders = list;
+        saveJSON(STORAGE_KEYS.orders, orders);
+        saveJSON(STORAGE_KEYS.seenIds, Array.from(seenOrderIds));
+        if (statusEl) statusEl.textContent = `Live • ${new Date().toLocaleTimeString()}`;
+        renderKPIs();
+        renderOrders();
+        if (!isManual && newlyArrived.length) notifyNewOrders(newlyArrived);
+        else if (isManual) showToast('Orders synced.');
+      } catch (err) {
+        console.error('Supabase orders sync failed:', err);
+        if (statusEl) statusEl.textContent = `Cached • ${new Date().toLocaleTimeString()}`;
+        renderKPIs();
+        renderOrders();
+      }
+    }
+
+    function simulateIncomingOrder() {
+      const id = 'HPG-' + Math.floor(100000 + Math.random() * 900000);
+      const isTA = Math.random() > 0.4;
+      const subtotal = isTA ? 450 : 950;
+      const gst = Number((subtotal * (Number(settings.gstPercent || 5) / 100)).toFixed(2));
+      const rec = {
+        orderId: id,
+        timestamp: new Date().toLocaleString(),
+        orderType: isTA ? 'Take Away' : 'Restaurant Reservation',
+        name: isTA ? 'Priya Joshi' : 'Arjun Mehta',
+        phone: '9837012345',
+        schedule: isTA ? 'Pickup +25m' : '3 Guests • 23:45',
+        itemsSummary: isTA ? 'Masala Dosa × 2, Cold Coffee × 1' : 'Kadhai Paneer × 1, Dal Makhani × 1, Garlic Naan × 4',
+        subtotal,
+        gst,
+        grandTotal: Number((subtotal + gst).toFixed(2)),
+        upiRef: 'UTR' + Math.floor(100000000000 + Math.random() * 899999999999),
+        paymentVerified: false,
+        status: 'New'
+      };
+      orders = [rec, ...orders];
+      seenOrderIds.add(id);
+      saveJSON(STORAGE_KEYS.orders, orders);
+      saveJSON(STORAGE_KEYS.seenIds, Array.from(seenOrderIds));
+      renderKPIs();
+      renderOrders();
+      notifyNewOrders([rec]);
+    }
+
+    async function postOrderMutation(payload) {
+      if (!sb || settings.demoMode || !payload || !payload.orderId) return;
+      try {
+        const { error } = await sb
+          .from('orders')
+          .update({
+            status: payload.status,
+            payment_verified: Boolean(payload.advanceVerified)
+          })
+          .eq('order_id', payload.orderId);
+        if (error) console.error('Supabase order update error:', error.message);
+      } catch (err) {
+        console.error('Supabase order update failed:', err);
+      }
+    }
+
+    function updateOrderStatus(orderId, status) {
+      const target = orders.find((o) => o.orderId === orderId);
+      if (!target) return;
+      target.status = status;
+      saveJSON(STORAGE_KEYS.orders, orders);
+      renderKPIs();
+      renderOrders();
+      postOrderMutation({ action: 'updateOrder', orderId, status, advanceVerified: Boolean(target.paymentVerified) });
+      showToast(`${orderId} → ${status}`);
+    }
+
+    function togglePaymentVerified(orderId) {
+      const target = orders.find((o) => o.orderId === orderId);
+      if (!target) return;
+      target.paymentVerified = !target.paymentVerified;
+      if (target.paymentVerified && target.status === 'New') target.status = 'Payment Verified';
+      saveJSON(STORAGE_KEYS.orders, orders);
+      renderKPIs();
+      renderOrders();
+      postOrderMutation({ action: 'updateOrder', orderId, status: target.status, advanceVerified: target.paymentVerified });
+      showToast(`${orderId} payment ${target.paymentVerified ? 'verified' : 'unverified'}.`);
+    }
+
+    function renderKPIs() {
+      const active = orders.filter((o) => o.status !== 'Cancelled');
+      document.getElementById('kpiTotalOrders').textContent = String(orders.length);
+      document.getElementById('kpiSplit').textContent = `${orders.filter((o) => o.orderType === 'Take Away').length} / ${orders.filter((o) => o.orderType === 'Restaurant Reservation').length}`;
+      document.getElementById('kpiPendingPay').textContent = String(active.filter((o) => !o.paymentVerified).length);
+      document.getElementById('kpiSubtotal').textContent = fmtINR(active.reduce((s, o) => s + Number(o.subtotal || 0), 0));
+      document.getElementById('kpiGst').textContent = fmtINR(active.reduce((s, o) => s + Number(o.gst || 0), 0));
+      document.getElementById('kpiGrandTotal').textContent = fmtINR(active.reduce((s, o) => s + Number(o.grandTotal || 0), 0));
+    }
+
+    function getFilteredOrders() {
+      const q = (document.getElementById('orderSearch')?.value || '').trim().toLowerCase();
+      const tf = document.getElementById('typeFilter')?.value || 'ALL';
+      const sf = document.getElementById('statusFilter')?.value || 'ALL';
+      return orders.filter((o) => {
+        if (tf !== 'ALL' && o.orderType !== tf) return false;
+        if (sf !== 'ALL' && o.status !== sf) return false;
+        if (!q) return true;
+        return [o.orderId, o.name, o.phone, o.upiRef].some((v) => String(v || '').toLowerCase().includes(q));
+      });
+    }
+
+    function renderOrders() {
+      const list = getFilteredOrders();
+      const tbody = document.getElementById('ordersTableBody');
+      const cards = document.getElementById('ordersCardsContainer');
+      if (!list.length) {
+        const empty = `<div class="text-center text-xs text-stone-400 py-8">No matching orders.</div>`;
+        tbody.innerHTML = `<tr><td colspan="7">${empty}</td></tr>`;
+        cards.innerHTML = empty;
+        return;
+      }
+
+      tbody.innerHTML = list
+        .map((o) => {
+          const opts = STATUS_LIST.map((s) => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('');
+          return `<tr class="align-top hover:bg-[#FCF9F4]">
+            <td class="py-3 pr-3"><div class="font-extrabold brand-text-primary">${o.orderId}</div><div class="text-[11px] text-stone-400">${o.timestamp || ''}</div><div class="text-[10px] font-semibold text-stone-600">${o.orderType}</div></td>
+            <td class="py-3 px-3"><div class="font-bold">${o.name}</div><div class="text-[11px] text-stone-500">${o.phone}</div><div class="text-[11px] text-stone-600">${o.schedule || ''}</div></td>
+            <td class="py-3 px-3 max-w-xs text-stone-700">${o.itemsSummary || ''}</td>
+            <td class="py-3 px-3 whitespace-nowrap font-extrabold">${fmtINR(o.grandTotal)}</td>
+            <td class="py-3 px-3 whitespace-nowrap"><div class="font-mono text-[11px]">${o.upiRef || '-'}</div><button type="button" onclick="togglePaymentVerified('${o.orderId}')" class="mt-1 px-2 py-0.5 rounded-lg text-[10px] font-bold border cursor-pointer ${o.paymentVerified ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">${o.paymentVerified ? '✓ Verified' : 'Mark Advance Paid'}</button></td>
+            <td class="py-3 px-3"><select onchange="updateOrderStatus('${o.orderId}', this.value)" class="px-2 py-1 rounded-lg border border-[#E6DAC8] bg-white text-[11px] font-bold cursor-pointer">${opts}</select></td>
+            <td class="py-3 pl-3 text-right"><button type="button" onclick="openKotModal('${o.orderId}')" class="px-2.5 py-1.5 rounded-lg brand-bg-primary text-amber-100 text-[11px] font-bold cursor-pointer">KOT</button></td>
+          </tr>`;
+        })
+        .join('');
+
+      cards.innerHTML = list
+        .map((o) => {
+          const opts = STATUS_LIST.map((s) => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('');
+          return `<div class="rounded-xl border border-[#E6DAC8] bg-[#FAF7F2] p-3.5 space-y-2 text-xs">
+            <div class="flex justify-between font-extrabold"><span class="brand-text-primary">${o.orderId} • ${o.orderType}</span><span>${fmtINR(o.grandTotal)}</span></div>
+            <div class="font-semibold">${o.name} (${o.phone}) • ${o.schedule || ''}</div>
+            <div class="text-stone-600">${o.itemsSummary || ''}</div>
+            <div class="flex flex-wrap justify-between gap-2 pt-1">
+              <button type="button" onclick="togglePaymentVerified('${o.orderId}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer ${o.paymentVerified ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}">${o.paymentVerified ? '✓ Verified' : 'Mark Advance Paid'}</button>
+              <div class="flex gap-1.5">
+                <select onchange="updateOrderStatus('${o.orderId}', this.value)" class="px-2 py-1 rounded-lg border bg-white text-[11px] font-bold">${opts}</select>
+                <button type="button" onclick="openKotModal('${o.orderId}')" class="px-2.5 py-1 rounded-lg brand-bg-primary text-amber-100 text-[11px] font-bold cursor-pointer">KOT</button>
+              </div>
+            </div>
+          </div>`;
+        })
+        .join('');
+    }
+
+    function openKotModal(orderId) {
+      const o = orders.find((x) => x.orderId === orderId);
+      if (!o) return;
+      activeInvoiceMode = 'kot';
+      document.getElementById('kotPrintArea').textContent = [
+        'HOTEL PAARTH GRAND — KOT / RECEIPT',
+        '------------------------------------',
+        `Order ID : ${o.orderId}`,
+        `Time     : ${o.timestamp || ''}`,
+        `Type     : ${o.orderType}`,
+        `Guest    : ${o.name} (${o.phone})`,
+        `Schedule : ${o.schedule || '-'}`,
+        `Status   : ${o.status}`,
+        `Payment  : ${o.paymentVerified ? 'VERIFIED' : 'PENDING'} (${o.upiRef || '-'})`,
+        '------------------------------------',
+        o.itemsSummary || '',
+        '------------------------------------',
+        `Subtotal : ${fmtINR(o.subtotal)}`,
+        `GST      : ${fmtINR(o.gst)}`,
+        `TOTAL    : ${fmtINR(o.grandTotal)}`
+      ].join('\n');
+      document.getElementById('kotPrintArea').dataset.orderId = orderId;
+      openModal('kotModal');
+    }
+
+    function printInvoiceDoc(mode) {
+      activeInvoiceMode = mode;
+      if (mode === 'invoice') {
+        const orderId = document.getElementById('kotPrintArea').dataset.orderId;
+        const o = orders.find((x) => x.orderId === orderId);
+        if (o) openGuestInvoiceModal(o);
+        return;
+      }
+      window.print();
+    }
+
+    function buildGuestInvoiceHtml(o) {
+      const gstNo = (settings.gstNumber || '').trim();
+      const halfGst = Number(o.gst || 0) / 2;
+      const halfRate = (Number(settings.gstPercent || 5) / 2).toFixed(2);
+      const itemsHtml = Array.isArray(o.items) && o.items.length
+        ? o.items.map((it) => `<tr><td class="py-1.5">${it.label}</td><td class="py-1.5 text-center">${it.qty}</td><td class="py-1.5 text-right">${fmtINR(it.price)}</td><td class="py-1.5 text-right font-semibold">${fmtINR(it.price * it.qty)}</td></tr>`).join('')
+        : `<tr><td class="py-1.5" colspan="3">${o.itemsSummary || 'Order Items'}</td><td class="py-1.5 text-right font-semibold">${fmtINR(o.subtotal)}</td></tr>`;
+
+      return `
+        <div class="flex items-start justify-between gap-3 border-b border-stone-200 pb-3">
+          <div>
+            <div class="brand-heading text-base font-bold text-[#3E0D18]">${branding.hotelName || 'Hotel Paarth Grand'}</div>
+            <div class="text-[11px] text-stone-600">${settings.invoiceAddress || 'Haridwar, Uttarakhand, India'}</div>
+            <div class="text-[11px] font-semibold text-stone-700 mt-0.5">${gstNo ? `GSTIN: ${gstNo}` : 'GSTIN: Not Configured'}</div>
+          </div>
+          <div class="text-right text-[11px]">
+            <div class="font-bold text-stone-900">Invoice: ${o.orderId}</div>
+            <div class="text-stone-500">${o.timestamp || ''}</div>
+            <div class="text-stone-600">${o.orderType}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[11px] bg-[#FAF7F2] rounded-lg p-2.5">
+          <div><span class="text-stone-500">Guest:</span> <span class="font-bold">${o.name || '-'}</span></div>
+          <div><span class="text-stone-500">Phone:</span> <span class="font-semibold">${o.phone || '-'}</span></div>
+          <div class="col-span-2"><span class="text-stone-500">Schedule:</span> <span class="font-semibold">${o.schedule || '-'}</span></div>
+        </div>
+        <table class="w-full text-[11px] border-collapse">
+          <thead><tr class="border-b border-stone-200 text-stone-500"><th class="py-1 text-left">Item</th><th class="py-1 text-center">Qty</th><th class="py-1 text-right">Rate</th><th class="py-1 text-right">Amount</th></tr></thead>
+          <tbody class="divide-y divide-stone-100">${itemsHtml}</tbody>
+        </table>
+        <div class="border-t border-stone-200 pt-2 space-y-1 text-[11px]">
+          <div class="flex justify-between"><span>Taxable Subtotal</span><span>${fmtINR(o.subtotal)}</span></div>
+          <div class="flex justify-between text-stone-600"><span>CGST (${halfRate}%)</span><span>${fmtINR(halfGst)}</span></div>
+          <div class="flex justify-between text-stone-600"><span>SGST (${halfRate}%)</span><span>${fmtINR(halfGst)}</span></div>
+          <div class="flex justify-between font-extrabold text-sm text-[#3E0D18] pt-1 border-t border-stone-200"><span>Grand Total</span><span>${fmtINR(o.grandTotal)}</span></div>
+        </div>
+        <div class="text-[10px] text-stone-500 flex justify-between pt-1">
+          <span>Ref: ${o.upiRef || '-'}</span>
+          <span>Status: ${o.status || 'New'}</span>
+        </div>
+      `;
+    }
+
+    function openGuestInvoiceModal(record) {
+      if (!record) return;
+      activeInvoiceMode = 'invoice';
+      document.getElementById('guestInvoicePrintArea').innerHTML = buildGuestInvoiceHtml(record);
+      openModal('guestInvoiceModal');
+    }
+
+    function exportOrdersCSV() {
+      const rows = getFilteredOrders();
+      const headers = ['Order ID', 'Timestamp', 'Type', 'Name', 'Phone', 'Schedule', 'Items', 'Subtotal', 'GST', 'Grand Total', 'UTR', 'Verified', 'Status'];
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [headers.map(esc).join(','), ...rows.map((o) => [o.orderId, o.timestamp, o.orderType, o.name, o.phone, o.schedule, o.itemsSummary, o.subtotal, o.gst, o.grandTotal, o.upiRef, o.paymentVerified ? 'Yes' : 'No', o.status].map(esc).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hotel-paarth-grand-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported.');
+    }
+
+    // Staff Forms & Admin Controls
+    function populateStaffForms() {
+      document.getElementById('admHotelName').value = branding.hotelName;
+      document.getElementById('admTagline').value = branding.tagline;
+      document.getElementById('admHeroTitle').value = branding.heroTitle;
+      document.getElementById('admAnnouncement').value = branding.announcement;
+      const admPhone = document.getElementById('admPhone');
+      const admReview = document.getElementById('admGoogleReviewUrl');
+      if (admPhone) admPhone.value = branding.phone || '';
+      if (admReview) admReview.value = branding.googleReviewUrl || '';
+      document.getElementById('admLogoUrl').value = branding.logoUrl.startsWith('data:') ? '' : branding.logoUrl;
+      const admLogoWide = document.getElementById('admLogoWide');
+      if (admLogoWide) admLogoWide.checked = Boolean(branding.logoWide);
+      const admShowHeaderText = document.getElementById('admShowHeaderText');
+      if (admShowHeaderText) admShowHeaderText.checked = branding.showHeaderText !== false;
+      document.getElementById('admBannerUrl').value = '';
+      renderAdminBannerGallery();
+      document.getElementById('admPrimaryColor').value = branding.primaryColor;
+      document.getElementById('admAccentColor').value = branding.accentColor;
+      document.getElementById('admFont').value = branding.fontFamily;
+      document.getElementById('admRadius').value = branding.radius;
+
+      document.getElementById('admWhatsapp').value = payments.whatsapp;
+      document.getElementById('admUpiId').value = payments.upiId;
+      document.getElementById('admAdvanceMode').value = payments.advanceMode;
+      document.getElementById('admAdvanceValue').value = payments.advanceValue;
+      document.getElementById('admQrUrl').value = payments.qrUrl.startsWith('data:') ? '' : payments.qrUrl;
+      document.getElementById('admPaymentInstructions').value = payments.instructions;
+
+      document.getElementById('admTakeAwayTiming').value = settings.takeAwayTiming;
+      document.getElementById('admRestaurantTiming').value = settings.restaurantTiming;
+      document.getElementById('admMinPrep').value = settings.minPrepMins;
+      document.getElementById('admGstRate').value = settings.gstPercent;
+      const gstNoInput = document.getElementById('admGstNumber');
+      const addrInput = document.getElementById('admInvoiceAddress');
+      if (gstNoInput) gstNoInput.value = settings.gstNumber || '';
+      if (addrInput) addrInput.value = settings.invoiceAddress || 'Haridwar, Uttarakhand, India';
+      document.getElementById('admPin').value = settings.adminPin;
+      document.getElementById('admStaffPin').value = settings.staffPin || DEFAULT_SETTINGS.staffPin;
+      document.getElementById('admPollInterval').value = settings.pollInterval;
+
+      document.getElementById('admWebAppUrl').value = settings.webAppUrl;
+      document.getElementById('admApiToken').value = settings.apiToken;
+      document.getElementById('admPauseTakeAway').checked = Boolean(settings.pauseTakeAway);
+      document.getElementById('admPauseRestaurant').checked = Boolean(settings.pauseRestaurant);
+      document.getElementById('admDemoMode').checked = Boolean(settings.demoMode);
+      document.getElementById('admSoundEnabled').checked = settings.soundEnabled !== false;
+
+      setAdminMenuFilter(adminMenuFilter);
+      renderAdminGateways();
+      renderAdminMenu();
+    }
+
+    // ---- Admin Multi-Photo Banner Controls ----
+    function renderAdminBannerGallery() {
+      const gallery = document.getElementById('admBannerGallery');
+      const badge = document.getElementById('admBannerCountBadge');
+      const urls = getActiveBannerUrls();
+
+      if (badge) {
+        badge.textContent = `${urls.length} photo${urls.length === 1 ? '' : 's'}`;
+      }
+      if (!gallery) return;
+
+      if (!urls.length) {
+        gallery.innerHTML = `<p class="col-span-full text-[11px] text-stone-400 italic py-2">No hero photos selected yet. Upload one or more images or paste URLs above.</p>`;
+        return;
+      }
+
+      gallery.innerHTML = urls
+        .map((url, idx) => {
+          const safeUrl = url.replace(/"/g, '&quot;');
+          const isFirst = idx === 0;
+          const isLast = idx === urls.length - 1;
+          return `
+            <div class="relative group rounded-lg overflow-hidden border border-[#DDD2C2] bg-stone-900 aspect-video">
+              <img src="${safeUrl}" alt="Banner photo ${idx + 1}" class="w-full h-full object-cover" />
+              <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-white text-[10px] font-bold">#${idx + 1}</span>
+              <button type="button" onclick="removeBannerPhoto(${idx})" title="Remove photo" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600/90 hover:bg-red-700 text-white text-xs font-bold flex items-center justify-center cursor-pointer leading-none">&times;</button>
+              <div class="absolute bottom-1 left-1 right-1 flex items-center justify-between gap-1">
+                <button type="button" onclick="moveBannerPhoto(${idx}, -1)" ${isFirst ? 'disabled' : ''} title="Move left" class="px-1.5 py-0.5 rounded bg-black/70 text-white text-[10px] font-bold disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed">&larr;</button>
+                <button type="button" onclick="moveBannerPhoto(${idx}, 1)" ${isLast ? 'disabled' : ''} title="Move right" class="px-1.5 py-0.5 rounded bg-black/70 text-white text-[10px] font-bold disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed">&rarr;</button>
+              </div>
+            </div>`;
+        })
+        .join('');
+    }
+
+    function handleMultiBannerUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      if (!Array.isArray(branding.bannerUrls)) {
+        branding.bannerUrls = getActiveBannerUrls();
+      }
+      let loaded = 0;
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || '');
+          if (dataUrl) branding.bannerUrls.push(dataUrl);
+          loaded += 1;
+          if (loaded === files.length) {
+            syncLegacyBannerUrl();
+            saveJSON(STORAGE_KEYS.branding, branding);
+            applyBranding();
+            renderAdminBannerGallery();
+            event.target.value = '';
+            showToast(`Added ${files.length} banner photo${files.length === 1 ? '' : 's'}.`);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function addBannerPhotoUrl() {
+      const input = document.getElementById('admBannerUrl');
+      if (!input) return;
+      const url = input.value.trim();
+      if (!url) {
+        showToast('Paste an image URL first.');
+        return;
+      }
+      if (!Array.isArray(branding.bannerUrls)) {
+        branding.bannerUrls = getActiveBannerUrls();
+      }
+      branding.bannerUrls.push(url);
+      syncLegacyBannerUrl();
+      input.value = '';
+      saveJSON(STORAGE_KEYS.branding, branding);
+      applyBranding();
+      renderAdminBannerGallery();
+      showToast('Banner photo added.');
+    }
+
+    function removeBannerPhoto(index) {
+      const list = getActiveBannerUrls();
+      if (index < 0 || index >= list.length) return;
+      list.splice(index, 1);
+      branding.bannerUrls = list;
+      syncLegacyBannerUrl();
+      if (heroSlideIndex >= list.length) heroSlideIndex = 0;
+      saveJSON(STORAGE_KEYS.branding, branding);
+      applyBranding();
+      renderAdminBannerGallery();
+      showToast('Banner photo removed.');
+    }
+
+    function moveBannerPhoto(index, direction) {
+      const list = getActiveBannerUrls();
+      const target = index + direction;
+      if (target < 0 || target >= list.length) return;
+      const tmp = list[index];
+      list[index] = list[target];
+      list[target] = tmp;
+      branding.bannerUrls = list;
+      syncLegacyBannerUrl();
+      saveJSON(STORAGE_KEYS.branding, branding);
+      applyBranding();
+      renderAdminBannerGallery();
+    }
+
+    function handleImageUpload(event, target) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        if (target === 'logo') {
+          branding.logoUrl = dataUrl;
+          saveJSON(STORAGE_KEYS.branding, branding);
+          applyBranding();
+          showToast('Logo uploaded.');
+        } else if (target === 'banner') {
+          if (!Array.isArray(branding.bannerUrls)) branding.bannerUrls = getActiveBannerUrls();
+          branding.bannerUrls.push(dataUrl);
+          syncLegacyBannerUrl();
+          saveJSON(STORAGE_KEYS.branding, branding);
+          applyBranding();
+          renderAdminBannerGallery();
+          showToast('Banner uploaded.');
+        } else if (target === 'qr') {
+          payments.qrUrl = dataUrl;
+          saveJSON(STORAGE_KEYS.payments, payments);
+          showToast('QR code uploaded.');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearBrandingImage(target) {
+      if (target === 'logo') {
+        branding.logoUrl = '';
+        document.getElementById('admLogoUrl').value = '';
+      } else {
+        branding.bannerUrl = '';
+        branding.bannerUrls = [];
+        heroSlideIndex = 0;
+        const inp = document.getElementById('admBannerUrl');
+        if (inp) inp.value = '';
+        renderAdminBannerGallery();
+      }
+      saveJSON(STORAGE_KEYS.branding, branding);
+      applyBranding();
+      pushConfigToSheet('branding', branding);
+      showToast('Branding saved & synced to all devices.');
+    }
+
+    function saveBrandingFromAdmin() {
+      branding.hotelName = document.getElementById('admHotelName').value.trim() || DEFAULT_BRANDING.hotelName;
+      branding.tagline = document.getElementById('admTagline').value.trim() || DEFAULT_BRANDING.tagline;
+      branding.heroTitle = document.getElementById('admHeroTitle').value.trim() || DEFAULT_BRANDING.heroTitle;
+      branding.announcement = document.getElementById('admAnnouncement').value.trim() || DEFAULT_BRANDING.announcement;
+      const admPhone = document.getElementById('admPhone');
+      const admReview = document.getElementById('admGoogleReviewUrl');
+      if (admPhone) branding.phone = admPhone.value.trim();
+      if (admReview) branding.googleReviewUrl = admReview.value.trim();
+      const logoUrl = document.getElementById('admLogoUrl').value.trim();
+      const bannerUrlInput = document.getElementById('admBannerUrl').value.trim();
+      if (logoUrl) branding.logoUrl = logoUrl;
+      const admLogoWide = document.getElementById('admLogoWide');
+      if (admLogoWide) branding.logoWide = admLogoWide.checked;
+      const admShowHeaderText = document.getElementById('admShowHeaderText');
+      if (admShowHeaderText) branding.showHeaderText = admShowHeaderText.checked;
+      if (bannerUrlInput) {
+        if (!Array.isArray(branding.bannerUrls)) branding.bannerUrls = getActiveBannerUrls();
+        if (!branding.bannerUrls.includes(bannerUrlInput)) {
+          branding.bannerUrls.push(bannerUrlInput);
+        }
+        document.getElementById('admBannerUrl').value = '';
+      }
+      syncLegacyBannerUrl();
+      branding.primaryColor = document.getElementById('admPrimaryColor').value;
+      branding.accentColor = document.getElementById('admAccentColor').value;
+      branding.fontFamily = document.getElementById('admFont').value;
+      branding.radius = document.getElementById('admRadius').value;
+      saveJSON(STORAGE_KEYS.branding, branding);
+      applyBranding();
+      renderAdminBannerGallery();
+      pushConfigToSheet('branding', branding);
+      showToast('Branding saved & synced to all devices.');
+    }
+
+    function resetBrandingDefaults() {
+      branding = cloneDefault(DEFAULT_BRANDING);
+      heroSlideIndex = 0;
+      saveJSON(STORAGE_KEYS.branding, branding);
+      populateStaffForms();
+      applyBranding();
+      showToast('Visuals reset.');
+    }
+
+    function addPaymentGateway() {
+      const label = document.getElementById('gwLabel').value.trim();
+      const url = document.getElementById('gwUrl').value.trim();
+      if (!label || !url) {
+        showToast('Enter gateway name and URL.');
+        return;
+      }
+      payments.gateways = payments.gateways || [];
+      payments.gateways.push({ id: 'gw-' + Date.now(), label, url });
+      document.getElementById('gwLabel').value = '';
+      document.getElementById('gwUrl').value = '';
+      saveJSON(STORAGE_KEYS.payments, payments);
+      renderAdminGateways();
+    }
+
+    function removePaymentGateway(id) {
+      payments.gateways = (payments.gateways || []).filter((g) => g.id !== id);
+      saveJSON(STORAGE_KEYS.payments, payments);
+      renderAdminGateways();
+    }
+
+    function renderAdminGateways() {
+      const el = document.getElementById('admGatewayList');
+      const gws = payments.gateways || [];
+      el.innerHTML = gws.length
+        ? gws.map((g) => `<div class="flex items-center justify-between gap-2 bg-white border border-[#E8DFD3] rounded-lg px-3 py-1.5 text-xs"><span class="font-bold">${g.label}</span><span class="text-stone-400 truncate flex-1">${g.url}</span><button type="button" onclick="removePaymentGateway('${g.id}')" class="text-red-700 font-bold cursor-pointer">Remove</button></div>`).join('')
+        : `<p class="text-xs text-stone-400 italic">No gateways configured.</p>`;
+    }
+
+    function savePaymentsFromAdmin() {
+      payments.whatsapp = document.getElementById('admWhatsapp').value.replace(/\D/g, '') || DEFAULT_PAYMENTS.whatsapp;
+      payments.upiId = document.getElementById('admUpiId').value.trim();
+      payments.advanceMode = document.getElementById('admAdvanceMode').value;
+      payments.advanceValue = Number(document.getElementById('admAdvanceValue').value || 0);
+      const qrUrl = document.getElementById('admQrUrl').value.trim();
+      if (qrUrl) payments.qrUrl = qrUrl;
+      payments.instructions = document.getElementById('admPaymentInstructions').value.trim();
+      saveJSON(STORAGE_KEYS.payments, payments);
+      renderCart();
+      pushConfigToSheet('payments', payments);
+      showToast('Payment settings saved & synced to all devices.');
+    }
+
+    function saveSettingsFromAdmin() {
+      if (staffRole !== 'admin') {
+        showToast('Admin role required.');
+        return;
+      }
+      settings.takeAwayTiming = document.getElementById('admTakeAwayTiming').value.trim() || DEFAULT_SETTINGS.takeAwayTiming;
+      settings.restaurantTiming = document.getElementById('admRestaurantTiming').value.trim() || DEFAULT_SETTINGS.restaurantTiming;
+      settings.minPrepMins = Math.max(5, Number(document.getElementById('admMinPrep').value || 20));
+      settings.gstPercent = Math.max(0, Number(document.getElementById('admGstRate').value || 0));
+      const gstNoEl = document.getElementById('admGstNumber');
+      const addrEl = document.getElementById('admInvoiceAddress');
+      if (gstNoEl) settings.gstNumber = gstNoEl.value.trim().toUpperCase();
+      if (addrEl) settings.invoiceAddress = addrEl.value.trim() || 'Haridwar, Uttarakhand, India';
+      const pin = document.getElementById('admPin').value.trim();
+      const sPin = document.getElementById('admStaffPin').value.trim();
+      if (pin.length >= 4) settings.adminPin = pin;
+      if (sPin.length >= 4) settings.staffPin = sPin;
+      settings.pollInterval = Math.max(5, Number(document.getElementById('admPollInterval').value || 15));
+      settings.webAppUrl = document.getElementById('admWebAppUrl').value.trim();
+      settings.apiToken = document.getElementById('admApiToken').value.trim();
+      settings.pauseTakeAway = document.getElementById('admPauseTakeAway').checked;
+      settings.pauseRestaurant = document.getElementById('admPauseRestaurant').checked;
+      settings.demoMode = document.getElementById('admDemoMode').checked;
+      settings.soundEnabled = document.getElementById('admSoundEnabled').checked;
+      saveJSON(STORAGE_KEYS.settings, settings);
+      applyBranding();
+      updateOrderTypeUI();
+      updateStaffModePill();
+      startPolling();
+      pushConfigToSheet('settings', settings);
+      showToast('Settings saved & synced to all devices.');
+    }
+
+    function resetAllSavedData() {
+      if (staffRole !== 'admin') {
+        showToast('Admin role required.');
+        return;
+      }
+      Object.values(STORAGE_KEYS).forEach((k) => {
+        try { localStorage.removeItem(k); } catch {}
+      });
+      branding = cloneDefault(DEFAULT_BRANDING);
+      payments = cloneDefault(DEFAULT_PAYMENTS);
+      settings = cloneDefault(DEFAULT_SETTINGS);
+      menuItems = cloneDefault(DEFAULT_MENU);
+      orders = cloneDefault(DEMO_ORDERS);
+      seenOrderIds = new Set(orders.map((o) => o.orderId));
+      heroSlideIndex = 0;
+      cart.clear();
+      populateStaffForms();
+      applyBranding();
+      updateOrderTypeUI();
+      updateStaffModePill();
+      renderKPIs();
+      renderOrders();
+      showToast('All saved data reset to defaults.');
+    }
+
+    function resetMenuForm() {
+      document.getElementById('menuEditId').value = '';
+      document.getElementById('menuItemName').value = '';
+      document.getElementById('menuItemPrice').value = '';
+      document.getElementById('menuItemDesc').value = '';
+      document.getElementById('menuItemInStock').checked = true;
+      document.getElementById('menuItemTakeAway').checked = true;
+      document.getElementById('menuItemRestaurant').checked = true;
+      document.getElementById('menuCancelBtn').classList.add('hidden');
+    }
+
+    function saveMenuItem() {
+      const id = document.getElementById('menuEditId').value;
+      const category = document.getElementById('menuItemCat').value;
+      const name = document.getElementById('menuItemName').value.trim();
+      const price = Number(document.getElementById('menuItemPrice').value);
+      const desc = document.getElementById('menuItemDesc').value.trim();
+      const inStock = document.getElementById('menuItemInStock').checked;
+      const availableForTakeAway = document.getElementById('menuItemTakeAway').checked;
+      const availableForRestaurant = document.getElementById('menuItemRestaurant').checked;
+      if (!name || !price || price <= 0) {
+        showToast('Enter valid dish name and price.');
+        return;
+      }
+      if (id) {
+        const item = menuItems.find((x) => x.id === id);
+        if (item) {
+          Object.assign(item, { category, name, price, desc, inStock, availableForTakeAway, availableForRestaurant });
+          delete item.priceMap;
+        }
+      } else {
+        menuItems.push({ id: 'item-' + Date.now(), category, name, price, desc, inStock, availableForTakeAway, availableForRestaurant });
+      }
+      saveJSON(STORAGE_KEYS.menu, menuItems);
+      resetMenuForm();
+      renderCategoryTabs();
+      renderMenu();
+      renderAdminMenu();
+      pushConfigToSheet('menu', menuItems);
+      showToast('Dish saved & synced to all devices.');
+    }
+
+    function editMenuItem(id) {
+      const item = menuItems.find((x) => x.id === id);
+      if (!item) return;
+      document.getElementById('menuEditId').value = item.id;
+      document.getElementById('menuItemCat').value = item.category;
+      document.getElementById('menuItemName').value = item.name;
+      document.getElementById('menuItemPrice').value = item.priceMap ? Object.values(item.priceMap)[0] : item.price;
+      document.getElementById('menuItemDesc').value = item.desc || '';
+      document.getElementById('menuItemInStock').checked = item.inStock !== false;
+      document.getElementById('menuItemTakeAway').checked = item.availableForTakeAway !== false;
+      document.getElementById('menuItemRestaurant').checked = item.availableForRestaurant !== false;
+      document.getElementById('menuCancelBtn').classList.remove('hidden');
+    }
+
+    function toggleMenuFlag(id, field) {
+      const item = menuItems.find((x) => x.id === id);
+      if (!item) return;
+      item[field] = item[field] === false;
+      saveJSON(STORAGE_KEYS.menu, menuItems);
+      renderCategoryTabs();
+      renderMenu();
+      renderAdminMenu();
+      pushConfigToSheet('menu', menuItems);
+    }
+
+    function deleteMenuItem(id) {
+      menuItems = menuItems.filter((x) => x.id !== id);
+      saveJSON(STORAGE_KEYS.menu, menuItems);
+      renderCategoryTabs();
+      renderMenu();
+      renderAdminMenu();
+      pushConfigToSheet('menu', menuItems);
+      showToast('Dish deleted.');
+    }
+
+    function resetMenuToDefault() {
+      menuItems = cloneDefault(DEFAULT_MENU);
+      saveJSON(STORAGE_KEYS.menu, menuItems);
+      resetMenuForm();
+      renderCategoryTabs();
+      renderMenu();
+      renderAdminMenu();
+      showToast('Menu restored to default items.');
+    }
+
+    function setAdminMenuFilter(filter) {
+      adminMenuFilter = filter;
+      const map = {
+        all: 'admMenuFilterAll',
+        takeAway: 'admMenuFilterTakeAway',
+        restaurant: 'admMenuFilterRestaurant'
+      };
+      for (const [k, btnId] of Object.entries(map)) {
+        const btn = document.getElementById(btnId);
+        if (!btn) continue;
+        btn.className =
+          k === filter
+            ? 'px-3 py-1 rounded-full text-xs font-bold brand-bg-primary text-amber-100 cursor-pointer'
+            : 'px-3 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-700 cursor-pointer';
+      }
+      renderAdminMenu();
+    }
+
+    function updateMenuItemPrice(id, newVal) {
+      const item = menuItems.find((x) => x.id === id);
+      const price = Number(newVal);
+      if (!item || !Number.isFinite(price) || price <= 0) {
+        showToast('Enter a valid price greater than 0.');
+        renderAdminMenu();
+        return;
+      }
+      if (item.priceMap) {
+        const firstKey = Object.keys(item.priceMap)[0];
+        if (firstKey) item.priceMap[firstKey] = price;
+      } else {
+        item.price = price;
+      }
+      saveJSON(STORAGE_KEYS.menu, menuItems);
+      renderMenu();
+      pushConfigToSheet('menu', menuItems);
+      showToast(`Updated ${item.name} price to ₹${price}`);
+    }
+
+    function renderAdminMenu() {
+      const el = document.getElementById('admMenuList');
+      const list = menuItems.filter((i) => {
+        if (adminMenuFilter === 'takeAway') return i.availableForTakeAway !== false;
+        if (adminMenuFilter === 'restaurant') return i.availableForRestaurant !== false;
+        return true;
+      });
+      el.innerHTML = list.length
+        ? list.map((item) => {
+            const basePrice = item.priceMap ? Object.values(item.priceMap)[0] : item.price;
+            const priceLabel = item.priceMap ? Object.entries(item.priceMap).map(([k, v]) => `${k}: ₹${v}`).join(' / ') : '';
+            return `<div class="p-2.5 rounded-xl bg-white border border-[#E8DFD3] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="min-w-0 flex-1">
+                <span class="font-bold">${item.name}</span> <span class="text-stone-400">(${item.category})</span>
+                <div class="flex items-center gap-1.5 mt-1">
+                  <span class="text-stone-500 font-semibold">₹</span>
+                  <input type="number" min="1" step="1" value="${basePrice}" onchange="updateMenuItemPrice('${item.id}', this.value)" class="w-20 px-2 py-0.5 rounded-lg border border-[#DDD2C2] text-xs font-bold text-[#3E0D18] bg-[#FCF9F4]" />
+                  ${priceLabel ? `<span class="text-[10px] text-stone-400">${priceLabel}</span>` : ''}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="toggleMenuFlag('${item.id}', 'availableForTakeAway')" class="px-2 py-1 rounded-lg font-bold border cursor-pointer ${item.availableForTakeAway !== false ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-stone-50 text-stone-400 line-through'}">Take Away</button>
+                <button type="button" onclick="toggleMenuFlag('${item.id}', 'availableForRestaurant')" class="px-2 py-1 rounded-lg font-bold border cursor-pointer ${item.availableForRestaurant !== false ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-stone-50 text-stone-400 line-through'}">Dine-In</button>
+                <button type="button" onclick="toggleMenuFlag('${item.id}', 'inStock')" class="px-2 py-1 rounded-lg font-bold cursor-pointer ${item.inStock !== false ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}">${item.inStock !== false ? 'In Stock' : 'Out of Stock'}</button>
+                <button type="button" onclick="editMenuItem('${item.id}')" class="px-2 py-1 rounded-lg bg-stone-100 font-semibold cursor-pointer">Edit</button>
+                <button type="button" onclick="deleteMenuItem('${item.id}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 font-semibold cursor-pointer">Delete</button>
+              </div>
+            </div>`;
+          }).join('')
+        : `<p class="text-xs text-stone-400 text-center py-4">No dishes in this filter.</p>`;
+    }
+
+    document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+      backdrop.addEventListener('click', (ev) => {
+        if (ev.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    // Discreet staff login trigger (avoids showing login UI to guests)
+    document.addEventListener('keydown', (ev) => {
+      if ((ev.ctrlKey || ev.metaKey) && ev.altKey && ev.key.toLowerCase() === 's') {
+        ev.preventDefault();
+        openStaffPinModal();
+      }
+    });
+
+    // Backup discreet trigger: click/tap the top-left logo 5 times within 2.5 seconds
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+    const headerLogoTrigger = document.getElementById('headerLogoFallback')?.parentElement;
+    if (headerLogoTrigger) {
+      headerLogoTrigger.addEventListener('click', () => {
+        logoTapCount += 1;
+        clearTimeout(logoTapTimer);
+        if (logoTapCount >= 5) {
+          logoTapCount = 0;
+          openStaffPinModal();
+          return;
+        }
+        logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 2500);
+      });
+    }
+
+    // Boot Guest View first
+    const settingsPanelGrid = document.querySelector('#staffSectionSettings .grid.grid-cols-1');
+    if (settingsPanelGrid && !document.getElementById('admGstNumber')) {
+      settingsPanelGrid.insertAdjacentHTML('beforeend', `
+        <div>
+          <label class="block text-xs font-semibold mb-1">GSTIN / GST Number</label>
+          <input id="admGstNumber" type="text" maxlength="15" placeholder="e.g., 05AAAAA0000A1Z5" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm uppercase" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold mb-1">Invoice Billing Address</label>
+          <input id="admInvoiceAddress" type="text" placeholder="Hotel Paarth Grand address for tax invoice" class="w-full px-3 py-2 rounded-xl border border-[#DDD2C2] text-sm" />
+        </div>
+      `);
+    }
+
+    const printStyle = document.createElement('style');
+    printStyle.textContent = `@media print { #guestInvoicePrintArea, #guestInvoicePrintArea * { visibility: visible !important; } #guestInvoicePrintArea { position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important; background: #fff !important; border: none !important; } }`;
+    document.head.appendChild(printStyle);
+
+    applyBranding();
+    updateOrderTypeUI();
+    pullConfigFromSheet();
+
+    // Optional URL trigger for staff/admin devices: ?staff=1
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('staff') === '1') {
+        openStaffPinModal();
+      }
+    } catch {}
+
+    function getBaseItemQty(itemId) {
+      let total = 0;
+      for (const [key, entry] of cart.entries()) {
+        if (key === itemId || key.startsWith(itemId + '::')) total += entry.qty;
+      }
+      return total;
+    }
+
+    function decrementBaseItem(itemId) {
+      const sel = document.querySelector(`select[data-variant-for="${itemId}"]`);
+      const variant = sel ? sel.value : '';
+      const exactKey = variant ? `${itemId}::${variant}` : itemId;
+      if (cart.has(exactKey)) { changeQty(exactKey, -1); return; }
+      for (const key of cart.keys()) {
+        if (key === itemId || key.startsWith(itemId + '::')) { changeQty(key, -1); return; }
+      }
+    }
+
+    function applyTheme(next) {
+      const t = next === 'dark' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+      try { localStorage.setItem('hpg_theme_v1', t); } catch {}
+      const label = document.getElementById('themeLabel');
+      if (label) label.textContent = t === 'dark' ? 'Day' : 'Night';
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      showToast(next === 'dark' ? 'Night theme enabled' : 'Day theme enabled');
+    }
+
+    let sunsetRaf = null;
+    function updateSoftSunset() {
+      if (sunsetRaf) return;
+      sunsetRaf = requestAnimationFrame(() => {
+        sunsetRaf = null;
+        const doc = document.documentElement;
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        const maxScroll = Math.max(1, doc.scrollHeight - (window.innerHeight || 1));
+        const p = Math.min(1, Math.max(0, scrollY / maxScroll));
+        doc.style.setProperty('--scroll-t', p.toFixed(4));
+        doc.style.setProperty('--sunset-p', p.toFixed(4));
+        const overlay = document.getElementById('sunsetOverlay');
+        if (overlay) overlay.style.opacity = (0.14 + p * 0.50).toFixed(3);
+        const orbs = document.querySelectorAll('.orb');
+        if (orbs[0]) orbs[0].style.transform = `translate3d(0, ${(p * 55).toFixed(1)}px, 0)`;
+        if (orbs[1]) orbs[1].style.transform = `translate3d(${(p * -22).toFixed(1)}px, ${(p * -48).toFixed(1)}px, 0)`;
+        if (orbs[2]) orbs[2].style.transform = `translate3d(${(p * 18).toFixed(1)}px, ${(p * -36).toFixed(1)}px, 0)`;
+      });
+    }
+    window.addEventListener('scroll', updateSoftSunset, { passive: true });
+    window.addEventListener('resize', updateSoftSunset, { passive: true });
+
+    try { applyTheme(localStorage.getItem('hpg_theme_v1') || 'light'); } catch { applyTheme('light'); }
+    updateSoftSunset();
+
+    let currentDishModalId = null;
+    let dishModalQty = 1;
+
+    function getDishModalSelection() {
+      const item = menuItems.find((i) => i.id === currentDishModalId);
+      if (!item) return null;
+      const sel = document.getElementById('dishModalVariantSelect');
+      const variant = sel ? sel.value : '';
+      const price = sel && sel.selectedOptions[0] ? Number(sel.selectedOptions[0].dataset.price) : Number(item.priceMap ? Object.values(item.priceMap)[0] : item.price || 0);
+      const key = variant ? `${item.id}::${variant}` : item.id;
+      const label = variant ? `${item.name} (${variant})` : item.name;
+      return { item, variant, price, key, label };
+    }
+
+    function syncDishModalPrice() {
+      const sel = getDishModalSelection();
+      if (!sel) return;
+      document.getElementById('dishModalPrice').textContent = `₹${sel.price}`;
+      const existing = cart.get(sel.key);
+      dishModalQty = existing ? existing.qty : 1;
+      document.getElementById('dishModalQty').textContent = String(dishModalQty);
+      document.getElementById('dishModalDec').disabled = dishModalQty <= 1;
+      const addBtn = document.getElementById('dishModalAddBtn');
+      addBtn.textContent = `${existing ? 'Update' : 'Add to'} Order · ₹${sel.price * dishModalQty}`;
+    }
+
+    function openDishModal(itemId) {
+      const item = menuItems.find((i) => i.id === itemId);
+      if (!item) return;
+      currentDishModalId = itemId;
+
+      const cardSel = document.querySelector(`select[data-variant-for="${itemId}"]`);
+      const preSelectedVariant = cardSel ? cardSel.value : '';
+
+      const n = (item.name || '').toLowerCase();
+      const isSpicy = /(chilli|chili|schezwan|hot & sour|hot|tikka|kadhai|manchurian|achari|hungama|chole|masala|tandoori|pakora|biryani|pepper)/.test(n) && !/(sweet corn|milk|shake|lassi|ice cream|gulab|rasgulla|brownie)/.test(n);
+      const isMild = /(malai|shahi|butter|sweet|milk|shake|lassi|cream|soup|dal|plain|curd|poha|upma|idli|dosa|kofta|korma|rice|pulao|salad|raita|jamun|rasgulla|vanilla|chocolate|butterscotch|brownie|toast|bread|cheese|buttermilk|lime)/.test(n);
+      let badges = `<span class="veg-icon" title="Pure Vegetarian"></span>`;
+      if (isSpicy) badges += `<span style="font-size:10px;font-weight:800;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:rgba(220,38,38,0.14);color:#dc2626;">Spicy</span>`;
+      else if (isMild) badges += `<span style="font-size:10px;font-weight:800;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:rgba(101,163,13,0.16);color:#4d7c0f;">Mild</span>`;
+
+      document.getElementById('dishModalBadges').innerHTML = badges;
+      document.getElementById('dishModalTitle').textContent = item.name;
+      document.getElementById('dishModalDesc').textContent = item.desc || 'Prepared fresh to order from our pure veg kitchen.';
+
+      const variantWrap = document.getElementById('dishModalVariantWrap');
+      if (item.priceMap && typeof item.priceMap === 'object') {
+        const keys = Object.keys(item.priceMap);
+        variantWrap.innerHTML = `<select id="dishModalVariantSelect" onchange="syncDishModalPrice()" class="w-full px-3 py-2 rounded-xl text-sm font-semibold">${keys.map((k) => `<option value="${k}" data-price="${item.priceMap[k]}" ${k === preSelectedVariant ? 'selected' : ''}>${k} — ₹${item.priceMap[k]}</option>`).join('')}</select>`;
+        variantWrap.classList.remove('hidden');
+      } else if (Array.isArray(item.variants) && item.variants.length) {
+        variantWrap.innerHTML = `<select id="dishModalVariantSelect" onchange="syncDishModalPrice()" class="w-full px-3 py-2 rounded-xl text-sm font-semibold">${item.variants.map((v) => `<option value="${v}" data-price="${item.price}" ${v === preSelectedVariant ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+        variantWrap.classList.remove('hidden');
+      } else {
+        variantWrap.innerHTML = '';
+        variantWrap.classList.add('hidden');
+      }
+
+      const outOfStock = item.inStock === false;
+      const statusEl = document.getElementById('dishModalStatus');
+      statusEl.className = `dish-modal-status ${outOfStock ? 'closed' : 'open'}`;
+      statusEl.innerHTML = `<span class="dish-modal-dot"></span>${outOfStock ? 'Out of Stock' : 'Available'}`;
+      document.getElementById('dishModalInc').disabled = outOfStock;
+      document.getElementById('dishModalAddBtn').disabled = outOfStock;
+
+      syncDishModalPrice();
+      openModal('dishModal');
+    }
+
+    function stepDishModalQty(delta) {
+      const sel = getDishModalSelection();
+      if (!sel) return;
+      dishModalQty = Math.max(1, dishModalQty + delta);
+      document.getElementById('dishModalQty').textContent = String(dishModalQty);
+      document.getElementById('dishModalDec').disabled = dishModalQty <= 1;
+      const existing = cart.get(sel.key);
+      document.getElementById('dishModalAddBtn').textContent = `${existing ? 'Update' : 'Add to'} Order · ₹${sel.price * dishModalQty}`;
+    }
+
+    function confirmDishModalAdd() {
+      const sel = getDishModalSelection();
+      if (!sel || sel.item.inStock === false) return;
+      cart.set(sel.key, { key: sel.key, label: sel.label, price: sel.price, qty: dishModalQty });
+      renderMenu();
+      renderCart();
+      closeModal('dishModal');
+      showToast(`${sel.label} (${dishModalQty}) in cart`);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal('dishModal');
+    });
+
+    function attachCardSpotlights() {
+      const fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (!fine) return;
+      document.querySelectorAll('.dish-card').forEach((el) => {
+        if (el.dataset.tiltReady) return;
+        el.dataset.tiltReady = '1';
+        el.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+          const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+          el.classList.add('is-tilting');
+          el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+          el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+          el.style.transform = `perspective(900px) rotateX(${((0.5 - py) * 7.2).toFixed(2)}deg) rotateY(${((px - 0.5) * 7.2).toFixed(2)}deg) translateY(-2px)`;
+        }, { passive: true });
+        const reset = () => {
+          el.classList.remove('is-tilting');
+          el.style.transform = '';
+        };
+        el.addEventListener('pointerleave', reset);
+        el.addEventListener('pointercancel', reset);
+      });
+    }
+    attachCardSpotlights();
+  </script>
+</body>
+</html>
